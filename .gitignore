@@ -1,0 +1,49 @@
+# =====================================================================
+# FindTrack AI — git exclusions
+# NEVER commit: secrets, environments, caches, logs, model weights,
+# private media, real case data.
+# =====================================================================
+
+# --- secrets / configuration ---
+config/.env
+.env
+.env.*
+!.env.example
+!config/.env.example
+
+# --- Python environments & caches ---
+python-ai/venv/
+telegram-bot/venv/
+**/venv/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+.pytest_cache/
+
+# --- model weights (downloaded at install time, large + licensed) ---
+models/yolo/*.pt
+models/yolo/*.onnx
+models/dinov2/torch_hub/
+*.pth
+
+# --- private media & runtime state ---
+storage/private/cases/*/
+storage/private/sightings/*/
+storage/private/ai_crops/*/
+storage/private/ai_index/*.json
+storage/temporary/*
+storage/logs/*.log
+storage/logs/pids/*
+!storage/**/.gitkeep
+website/uploads/*
+!website/uploads/.gitkeep
+
+# --- logs & OS noise ---
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- packaging ---
+*.zip
+*.tar.gz

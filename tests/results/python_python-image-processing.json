@@ -1,0 +1,61 @@
+{
+  "suite": "python-image-processing",
+  "summary": {
+    "PASSED": 10,
+    "FAILED": 0,
+    "BLOCKED": 0,
+    "NOT TESTED": 0
+  },
+  "results": [
+    {
+      "status": "PASSED",
+      "label": "synthetic image encodes to JPEG",
+      "reason": ""
+    },
+    {
+      "status": "PASSED",
+      "label": "JPEG decodes back to a frame",
+      "reason": ""
+    },
+    {
+      "status": "PASSED",
+      "label": "sharpness metric computed (477.9 > 50 for synthetic detail)",
+      "reason": ""
+    },
+    {
+      "status": "PASSED",
+      "label": "mean brightness is sane (not black/white frame)",
+      "reason": ""
+    },
+    {
+      "status": "PASSED",
+      "label": "blank frame scores near-zero sharpness (quality gate)",
+      "reason": ""
+    },
+    {
+      "status": "PASSED",
+      "label": "feature extractor loads fallback (hog_fallback) without torch",
+      "reason": ""
+    },
+    {
+      "status": "PASSED",
+      "label": "feature vector is L2-normalised (norm=1.000)",
+      "reason": ""
+    },
+    {
+      "status": "PASSED",
+      "label": "feature vector is non-trivial (4356 dims)",
+      "reason": ""
+    },
+    {
+      "status": "PASSED",
+      "label": "two different synthetic images produce different vectors (cos=0.952)",
+      "reason": ""
+    },
+    {
+      "status": "PASSED",
+      "label": "video_processor module imports (frame extraction logic)",
+      "reason": ""
+    }
+  ]
+}

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FindTrack AI - AI-Powered Missing Person Sighting Assistance System. BCA final-year project: local-first deployment with YOLO + DINOv2 candidate matching and mandatory human verification.">
+    <title>FindTrack AI — AI-Powered Missing Person Sighting Assistance</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%8D%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+    <header class="site-header" id="top">
+        <nav class="nav" aria-label="Main navigation">
+            <a class="nav__brand" href="#top">FindTrack<span> AI</span></a>
+            <button class="nav__toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav__menu" id="navMenu">
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#architecture">Architecture</a></li>
+                <li><a href="#stack">Stack</a></li>
+                <li><a href="#installation">Installation</a></li>
+                <li><a href="#screenshots">Screenshots</a></li>
+                <li><a href="#security">Security</a></li>
+                <li><a href="#docs">Docs</a></li>
+            </ul>
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark/light theme">🌙</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- ================= HERO ================= -->
+        <section class="hero">
+            <div class="container">
+                <p class="hero__badge">BCA Final Year Project · Local-first · Free AI stack</p>
+                <h1 class="hero__title">FindTrack AI</h1>
+                <p class="hero__subtitle">AI-Powered Missing Person Sighting Assistance System</p>
+                <p class="hero__lead">
+                    Organises missing-person sightings in one place: a public directory anyone can
+                    browse, no-login sighting submission, local AI candidate matching
+                    (YOLOv8 + DINOv2) — and <strong>mandatory human verification</strong> before
+                    anyone is ever marked found.
+                </p>
+                <div class="hero__actions">
+                    <a class="btn btn--primary" href="#installation">Get started</a>
+                    <a class="btn btn--ghost" href="#architecture">How it works</a>
+                </div>
+                <div class="hero__pills">
+                    <span class="pill">Python 3.11+</span>
+                    <span class="pill">PHP 8.2 + XAMPP</span>
+                    <span class="pill">MySQL / MariaDB</span>
+                    <span class="pill">PyTorch CUDA/CPU</span>
+                    <span class="pill">YOLOv8</span>
+                    <span class="pill">OpenCV</span>
+                    <span class="pill">FastAPI</span>
+                    <span class="pill">Telegram Bot API</span>
+                </div>
+                <p class="hero__disclaimer">
+                    ⚠️ Similarity scores are <strong>visual similarity measures, not identity
+                    probabilities</strong>. Every candidate stays <strong>pending human
+                    verification</strong>. All demo data is fictional.
+                </p>
+            </div>
+        </section>
+
+        <!-- ================= OVERVIEW ================= -->
+        <section class="section" id="overview">
+            <div class="container">
+                <h2 class="section__title">Overview</h2>
+                <p class="section__lead">
+                    When someone goes missing, sightings pour in through scattered chats and calls.
+                    FindTrack AI gives that flow one structured home — built for an academic
+                    demonstration of a complete, privacy-respecting workflow.
+                </p>
+                <div class="grid grid--4">
+                    <div class="card">
+                        <div class="card__icon">📋</div>
+                        <h3>Structured cases</h3>
+                        <p>Families submit missing-person details; officers approve and manage an
+                        8-state lifecycle (DRAFT → … → VERIFIED_FOUND → CLOSED) with a full
+                        audit history.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card__icon">🌍</div>
+                        <h3>Public directory</h3>
+                        <p>Only approved cases appear. Anyone can search by name, city or case ID
+                        and report a sighting without an account (CAPTCHA + rate limit).</p>
+                    </div>
+                    <div class="card">
+                        <div class="card__icon">🧠</div>
+                        <h3>Local AI matching</h3>
+                        <p>YOLOv8 finds people in uploads; DINOv2 embeddings are compared to the
+                        case's reference photos with cosine similarity. Runs fully on your machine.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card__icon">✅</div>
+                        <h3>Human decision</h3>
+                        <p>Only an authorized officer can verify a match. Verified-found cases
+                        update the family (private Telegram) and the public found-wall
+                        (approved names only).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= FEATURES ================= -->
+        <section class="section section--alt" id="features">
+            <div class="container">
+                <h2 class="section__title">Feature cards</h2>
+                <div class="grid grid--3">
+                    <div class="card card--feature">
+                        <h3>🗂 Case management</h3>
+                        <ul>
+                            <li>Three roles: Admin, Investigation Officer, Family Member</li>
+                            <li>Per-case authorization (admin all, officer assigned, family linked)</li>
+                            <li>Status history + audit log on every important change</li>
+                        </ul>
+                    </div>
+                    <div class="card card--feature">
+                        <h3>🌐 Public portal</h3>
+                        <ul>
+                            <li>Missing-persons directory with search &amp; status filter</li>
+                            <li>Case detail with verified-only sighting timeline + OpenStreetMap</li>
+                            <li>“Found &amp; Reunited” wall with published names</li>
+                        </ul>
+                    </div>
+                    <div class="card card--feature">
+                        <h3>🧭 Sighting intake</h3>
+                        <ul>
+                            <li>No account required</li>
+                            <li>Photo or short video, city, date &amp; time, description</li>
+                            <li>Math CAPTCHA, consent checkbox, per-IP rate limit, reference number</li>
+                        </ul>
+                    </div>
+                    <div class="card card--feature">
+                        <h3>🔎 AI engine</h3>
+                        <ul>
+                            <li>FastAPI service on <code>127.0.0.1:8001</code> with an API key</li>
+                            <li>YOLOv8 person detection, DINOv2 features, HOG fallback</li>
+                            <li>Honest failure — no fabricated scores when models are offline</li>
+                        </ul>
+                    </div>
+                    <div class="card card--feature">
+                        <h3>📣 Telegram</h3>
+                        <ul>
+                            <li>Public channel: MISSING_ALERT / FOUND_ALERT (duplicate-proof)</li>
+                            <li>Family private notifications via one-time linking codes</li>
+                            <li>Delivery log, message IDs, retry up to 5 attempts</li>
+                        </ul>
+                    </div>
+                    <div class="card card--feature">
+                        <h3>📊 Reports</h3>
+                        <ul>
+                            <li>Admin dashboard counters (cases, pending sightings, AI candidates, found)</li>
+                            <li>CSV export per case with the similarity disclaimer</li>
+                            <li>Case timeline with reviewer decisions</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ARCHITECTURE ================= -->
+        <section class="section" id="architecture">
+            <div class="container">
+                <h2 class="section__title">Architecture</h2>
+                <p class="section__lead">One machine, three layers, zero paid services.</p>
+                <div class="arch">
+                    <div class="arch__layer">
+                        <div class="arch__label">Browsers</div>
+                        <div class="arch__nodes">
+                            <div class="node">Public portal<br><small>no login</small></div>
+                            <div class="node">Family portal</div>
+                            <div class="node">Admin / Officer portal</div>
+                        </div>
+                    </div>
+                    <div class="arch__arrow">▼</div>
+                    <div class="arch__layer">
+                        <div class="arch__label">XAMPP — Apache + PHP 8 + MySQL</div>
+                        <div class="arch__nodes">
+                            <div class="node">Portal pages<br><small>auth · RBAC · CSRF</small></div>
+                            <div class="node">media.php<br><small>private media streaming</small></div>
+                            <div class="node">MySQL<br><small>cases · sightings · candidates · audit</small></div>
+                        </div>
+                    </div>
+                    <div class="arch__arrow">▼ loopback cURL + X-API-Key</div>
+                    <div class="arch__layer">
+                        <div class="arch__label">Python AI service (127.0.0.1:8001)</div>
+                        <div class="arch__nodes">
+                            <div class="node">FastAPI + job queue</div>
+                            <div class="node">YOLOv8 detection</div>
+                            <div class="node">DINOv2 / HOG features</div>
+                            <div class="node">OpenCV frames</div>
+                        </div>
+                    </div>
+                    <div class="arch__arrow">▼</div>
+                    <div class="arch__layer arch__layer--accent">
+                        <div class="arch__label">Human verification → Telegram</div>
+                        <div class="arch__nodes">
+                            <div class="node node--accent">Officer verifies candidate</div>
+                            <div class="node">Public channel alerts<br><small>approved fields only</small></div>
+                            <div class="node">Family private messages</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= STACK ================= -->
+        <section class="section section--alt" id="stack">
+            <div class="container">
+                <h2 class="section__title">Technology stack</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Technology</th><th>Used for</th><th>Why</th></tr></thead>
+                        <tbody>
+                            <tr><td>PHP 8.2 + Apache (XAMPP)</td><td>Portal, auth, uploads, Telegram UI</td><td>Runs anywhere XAMPP runs; zero build step</td></tr>
+                            <tr><td>MySQL / MariaDB</td><td>Cases, sightings, candidates, notifications</td><td>Ships with XAMPP; FKs + unique keys enforce the workflow</td></tr>
+                            <tr><td>Python + FastAPI</td><td>Local AI service + queue</td><td>Typed, async, fully self-hosted</td></tr>
+                            <tr><td>PyTorch</td><td>Model backend (CUDA/CPU)</td><td>Standard local inference stack</td></tr>
+                            <tr><td>YOLOv8 (Ultralytics)</td><td>Person detection</td><td>Best free local person detector</td></tr>
+                            <tr><td>DINOv2 / OpenCV HOG</td><td>Visual embeddings</td><td>Strong features with an always-available fallback</td></tr>
+                            <tr><td>Bootstrap 5 + Leaflet/OSM</td><td>UI + maps</td><td>Vendored locally — works offline</td></tr>
+                            <tr><td>python-telegram-bot</td><td>Channel + private messages</td><td>Free Bot API wrapper</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= INSTALLATION ================= -->
+        <section class="section" id="installation">
+            <div class="container">
+                <h2 class="section__title">Installation guide (Windows)</h2>
+                <div class="steps">
+                    <div class="step"><span class="step__num">1</span>
+                        <div><h3>Install prerequisites</h3>
+                        <p>XAMPP with PHP 8.2+, Python 3.11/3.12 (tick “Add to PATH”), and on
+                        NVIDIA machines the latest GPU driver.</p></div></div>
+                    <div class="step"><span class="step__num">2</span>
+                        <div><h3>Extract the project</h3>
+                        <p>Copy the folder to <code>C:\FindTrackAI\</code>.</p></div></div>
+                    <div class="step"><span class="step__num">3</span>
+                        <div><h3>Run the installer</h3>
+                        <p><code>scripts\install.bat</code> detects hardware, builds the venv,
+                        installs CUDA or CPU PyTorch, imports the database, generates a random
+                        AI API key and configures Apache. Add <code>--with-demo</code> for the
+                        fictional demo dataset.</p></div></div>
+                    <div class="step"><span class="step__num">4</span>
+                        <div><h3>Start everything</h3>
+                        <p><code>scripts\start.bat</code> launches Apache, MySQL, the FastAPI
+                        service on port 8001 and the Telegram bot, then
+                        <code>scripts\health_check.bat</code> verifies all components.</p></div></div>
+                    <div class="step"><span class="step__num">5</span>
+                        <div><h3>Open the portal</h3>
+                        <p><code>http://localhost</code> — demo login
+                        <code>admin / Admin@12345</code> (<strong>change it</strong>). Optional
+                        phone access: <code>scripts\cloudflare_quick_tunnel.bat</code>, then set
+                        the tunnel URL as <code>APP_URL</code> in <code>config\.env</code>.</p></div></div>
+                    <div class="step"><span class="step__num">6</span>
+                        <div><h3>Run the test suite</h3>
+                        <p><code>tests\run_all.bat</code> — honest statuses
+                        (<code>PASSED / FAILED / BLOCKED / NOT TESTED</code>); results land in
+                        <code>tests\results\</code>.</p></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SCREENSHOTS ================= -->
+        <section class="section section--alt" id="screenshots">
+            <div class="container">
+                <h2 class="section__title">Screenshots</h2>
+                <p class="section__lead">
+                    Placeholders — capture your own from the demo data and drop them into
+                    <code>docs/screenshots/</code> using the file names below. Never publish
+                    real missing-person photos.
+                </p>
+                <div class="grid grid--3 shots">
+                    <figure class="shot"><div class="shot__ph">homepage.png</div><figcaption>Homepage</figcaption></figure>
+                    <figure class="shot"><div class="shot__ph">public-directory.png</div><figcaption>Public directory</figcaption></figure>
+                    <figure class="shot"><div class="shot__ph">login.png</div><figcaption>Login</figcaption></figure>
+                    <figure class="shot"><div class="shot__ph">admin-dashboard.png</div><figcaption>Admin dashboard</figcaption></figure>
+                    <figure class="shot"><div class="shot__ph">ai-review.png</div><figcaption>AI candidate review</figcaption></figure>
+                    <figure class="shot"><div class="shot__ph">telegram-channel.png</div><figcaption>Telegram channel</figcaption></figure>
+                    <figure class="shot"><div class="shot__ph">mobile-directory.png</div><figcaption>Mobile directory</figcaption></figure>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SECURITY ================= -->
+        <section class="section" id="security">
+            <div class="container">
+                <h2 class="section__title">Security &amp; privacy</h2>
+                <div class="grid grid--2">
+                    <div class="card">
+                        <h3>🔐 Built-in controls</h3>
+                        <ul class="checks">
+                            <li>Prepared statements everywhere + escaped output</li>
+                            <li>CSRF token on every POST; bcrypt passwords; login throttling</li>
+                            <li>MIME-sniffed uploads with size caps, stored outside the web root</li>
+                            <li>Per-page and per-case RBAC; reviewer-only AI crops</li>
+                            <li>Secrets only in git-ignored <code>config\.env</code></li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3>🧑‍⚖️ Privacy by approval</h3>
+                        <ul class="checks">
+                            <li>Public pages expose only officer-approved fields</li>
+                            <li>Family contacts, addresses and notes never published</li>
+                            <li>Found-wall lists only human-verified, published cases</li>
+                            <li>AI candidates always “pending human verification”</li>
+                            <li>Consent recorded for captures and public submissions</li>
+                        </ul>
+                    </div>
+                </div>
+                <p class="note">Verified controls and the honest test result matrix:
+                <a href="#docs">TEST_REPORT.md</a> · full threat model: SECURITY.md.</p>
+            </div>
+        </section>
+
+        <!-- ================= DOCS ================= -->
+        <section class="section section--alt" id="docs">
+            <div class="container">
+                <h2 class="section__title">Documentation</h2>
+                <div class="grid grid--3">
+                    <a class="card card--link" href="https://github.com/Silent0sky/FindTrackAI/blob/main/README.md">
+                        <h3>README</h3><p>Overview, features, badges, quick start.</p></a>
+                    <a class="card card--link" href="https://github.com/Silent0sky/FindTrackAI/blob/main/documentation/INSTALLATION.md">
+                        <h3>Installation</h3><p>Every script, every step for Windows.</p></a>
+                    <a class="card card--link" href="https://github.com/Silent0sky/FindTrackAI/blob/main/documentation/API_REFERENCE.md">
+                        <h3>API reference</h3><p>AI endpoints and PHP routes.</p></a>
+                    <a class="card card--link" href="https://github.com/Silent0sky/FindTrackAI/blob/main/documentation/SECURITY.md">
+                        <h3>Security</h3><p>Threat model and verified controls.</p></a>
+                    <a class="card card--link" href="https://github.com/Silent0sky/FindTrackAI/blob/main/documentation/TEST_REPORT.md">
+                        <h3>Test report</h3><p>What passed, what is blocked, and why.</p></a>
+                    <a class="card card--link" href="https://github.com/Silent0sky/FindTrackAI/blob/main/documentation/DEMO_WALKTHROUGH.md">
+                        <h3>Demo walkthrough</h3><p>21-step evaluation script.</p></a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>
+                <strong>FindTrack AI</strong> — AI-Powered Missing Person Sighting Assistance System
+                · BCA Final Year Project · MIT License (own code)
+            </p>
+            <p>
+                Academic prototype — not an official law-enforcement identification system.
+                Every identification is a human decision.
+            </p>
+            <p>
+                <a class="btn btn--ghost btn--small" href="https://github.com/Silent0sky/FindTrackAI">
+                    ⭐ View on GitHub</a>
+                · <a href="#top">Back to top ↑</a>
+            </p>
+        </div>
+    </footer>
+
+    <script src="assets/js/main.js"></script>
+</body>
+</html>
