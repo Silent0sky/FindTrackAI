@@ -3,6 +3,17 @@
 </p>
 
 <p align="center">
+  <img src="docs/assets/readme-features.svg" alt="Pastel overview cards for case management, AI assistance, camera monitoring, investigator review, the public portal, notifications, reports, and the application interface." width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/assets/readme-guide.svg" alt="Pastel project guide showing the AI workflow, local setup, model files, camera sources, database groups, project folders, and responsible-use principles." width="100%">
+</p>
+
+<details>
+  <summary>Open the full documentation: setup, configuration, database tables, project files, tests, and troubleshooting</summary>
+
+<p align="center">
   <img src="https://img.shields.io/badge/Python-3.10%2B-6653A6?style=flat-square&logo=python&logoColor=white" alt="Python 3.10 or newer">
   <img src="https://img.shields.io/badge/Flask-3.0%2B-3C3655?style=flat-square&logo=flask&logoColor=white" alt="Flask 3.0 or newer">
   <img src="https://img.shields.io/badge/Database-SQLite-55BFA0?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite">
@@ -19,13 +30,6 @@
 
 FindTrack AI is a Flask application for authorized missing-person investigation workflows. It combines case records, reference photos, camera feeds, AI-assisted candidate ranking, public sighting submissions, and investigator review in one application.
 
-<p align="center">
-  <img src="docs/assets/readme-features.svg" alt="Pastel cards summarizing cases and users, AI assistance, camera monitoring, investigator review, the public portal, Telegram notifications, reports, and the responsive Pastel Neo-brutalist interface." width="100%">
-</p>
-
-<details>
-  <summary>Read the feature details as text</summary>
-
 | Area | Capabilities |
 |---|---|
 | Cases and users | Role-based access for super admins, investigators, and family members; case registration, multiple reference photos, review/approval, status tracking, search, and archive |
@@ -36,8 +40,6 @@ FindTrack AI is a Flask application for authorized missing-person investigation 
 | Notifications | Optional Telegram alerts and delivery logs, with administrator configuration and a test action |
 | Dashboard and reports | Database-backed summaries, charts, recent activity, printable reports, and CSV export |
 | Interface | Responsive **Pastel Neo-brutalist** design with lavender, mint, peach, sky-blue surfaces, dark outlines, and offset shadows |
-
-</details>
 
 ### AI workflow
 
@@ -231,3 +233,5 @@ For phone-camera HTTPS development, run `python scripts\run_https_dev.py` from t
 ## License
 
 This project is distributed under the [MIT License](LICENSE). Third-party libraries, YOLO/Ultralytics, and DINOv2 code or weights are subject to their own licenses and usage terms; review those before redistribution or deployment. See the [license file](LICENSE).
+
+</details>
