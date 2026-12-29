@@ -1,0 +1,131 @@
+{
+    "suite": "php-auth",
+    "summary": {
+        "PASSED": 24,
+        "FAILED": 0,
+        "BLOCKED": 0,
+        "NOT TESTED": 0
+    },
+    "results": [
+        {
+            "status": "PASSED",
+            "label": "admin login accepts seeded demo credentials",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "admin session has ADMIN role after login",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "officer login accepts seeded demo credentials",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "officer session has INVESTIGATION_OFFICER role",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "family login accepts seeded demo credentials",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "family session has FAMILY_MEMBER role",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "wrong password rejected",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "unknown username rejected",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "empty credentials rejected",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "failed logins recorded in audit_logs",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "successful logins recorded in audit_logs",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "6th attempt blocked by login throttle even with correct password",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "throttle message tells the user to wait",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "LOGIN_BLOCKED audit entry written",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "require_role blocks anonymous users",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "family member blocked from ADMIN-only guard",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "family member passes FAMILY guard",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "officer blocked from ADMIN-only guard",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "officer passes INVESTIGATION guard",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "admin can access public case",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "admin can access private case",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "officer can access assigned case",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "family can access linked case",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "family blocked from unlinked case",
+            "reason": ""
+        }
+    ]
+}

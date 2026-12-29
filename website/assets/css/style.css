@@ -1,0 +1,25 @@
+/* FindTrack AI - local theme overrides on top of Bootstrap 5 */
+:root {
+  --ft-dark: #1b2431;
+  --ft-accent: #2f6fed;
+}
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.navbar-brand { letter-spacing: .5px; }
+.card { border: 1px solid rgba(0,0,0,.06); }
+.card-header {
+  background: #fff;
+  border-bottom: 1px solid rgba(0,0,0,.06);
+  letter-spacing: .2px;
+}
+.badge { letter-spacing: .3px; }
+.font-monospace { font-size: .92em; }
+#preview { background: #000; }
+.table thead th { font-size: .8rem; text-transform: uppercase; letter-spacing: .4px; color: #6c757d; }
+.list-group-item strong { color: #212529; }
+footer { border-top: 1px solid rgba(0,0,0,.05); }
+
+/* Icons */
+.navbar .bi { font-size: 1.05em; }
+main h1 .bi, main h2 .bi, main h3 .bi { color: var(--bs-primary); }

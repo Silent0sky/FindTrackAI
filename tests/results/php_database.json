@@ -1,0 +1,276 @@
+{
+    "suite": "php-database",
+    "summary": {
+        "PASSED": 53,
+        "FAILED": 0,
+        "BLOCKED": 0,
+        "NOT TESTED": 0
+    },
+    "results": [
+        {
+            "status": "PASSED",
+            "label": "table exists: users",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "table exists: roles",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "table exists: user_roles",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "table exists: missing_person_cases",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "table exists: media_files",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "table exists: sightings",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "table exists: ai_jobs",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "table exists: ai_match_candidates",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "table exists: ai_analysis",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "table exists: review_decisions",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "table exists: case_status_history",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "table exists: family_case_links",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "table exists: telegram_accounts",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "table exists: telegram_verification_codes",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "table exists: notifications",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "table exists: audit_logs",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "table exists: camera_sessions",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "table exists: telegram_settings",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "table exists: telegram_publications",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "column exists: missing_person_cases.is_public",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "column exists: missing_person_cases.public_fields",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "column exists: missing_person_cases.public_description",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "column exists: missing_person_cases.is_public_success",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "column exists: missing_person_cases.resolved_at",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "column exists: sightings.reference_code",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "column exists: sightings.reporter_ip",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "column exists: media_files.is_public",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "no orphaned foreign keys in seeded data",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "demo seed contains 5 cases",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "demo seed contains the admin account",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "demo seed has public directory cases",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "demo seed has wall-eligible (published found) cases",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "every sighting carries a reference code",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "sighting reference codes are unique",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "context: exercising the real change_case_status() helper",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "change_case_status moves case to SIGHTING_RECEIVED",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "case reaches VERIFIED_FOUND",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "VERIFIED_FOUND stamps resolved_at",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "VERIFIED_FOUND publishes the wall entry (is_public_success)",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "every transition recorded in case_status_history",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "no-op transition writes no duplicate history row",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "family Telegram notifications queued for transitions",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "VERIFIED_FOUND family notification present",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "status transitions recorded in audit_logs",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "reverting VERIFIED_FOUND unpublishes the wall entry",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "duplicate MISSING_ALERT collapses to one row",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "re-publication resets the row to PENDING with the new caption",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "second announcement type allowed for same case",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "channel test messages are not deduped (one per send)",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "tg_save_setting upserts without duplicating rows",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "telegram_settings stays one row per key",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "migration_v2.sql contains no DROP/DELETE/TRUNCATE statements",
+            "reason": ""
+        },
+        {
+            "status": "PASSED",
+            "label": "migration_v2.sql uses additive ALTER/CREATE statements",
+            "reason": ""
+        }
+    ]
+}

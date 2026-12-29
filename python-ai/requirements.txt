@@ -1,0 +1,22 @@
+# FindTrack AI - Python AI backend dependencies
+#
+# IMPORTANT: PyTorch + torchvision are installed SEPARATELY by install.bat
+# because the correct build depends on the actual GPU:
+#   GPU path : pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+#   CPU path : pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+# See https://pytorch.org/get-started/locally/ (the official selector).
+#
+# Optional acceleration (uncomment on 64-bit Python if desired):
+# faiss-cpu>=1.8          # faster nearest-neighbor search; NumPy fallback used otherwise
+
+fastapi>=0.110,<1.0
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+python-dotenv>=1.0
+pydantic>=2.6
+numpy>=1.26,<3
+opencv-python>=4.9,<5.0
+pillow>=10.2
+ultralytics>=8.2,<9.0
+PyMySQL>=1.1
+psutil>=5.9
