@@ -6,14 +6,20 @@
   <title>FindTrack AI Phone Camera</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
   <style>
-    body { background:#0b1526; color:#e8eefc; font-family: system-ui, sans-serif; }
-    .wrap { max-width: 560px; margin: 0 auto; padding: 16px; }
-    .btn-accent { background:#2f6fed; color:#fff; border:none; }
-    video { width:100%; border-radius:14px; background:#000; max-height:64vh; object-fit:cover; }
-    select, input { width:100%; padding:.55rem; border-radius:10px; border:1px solid #2a3c5c; background:#101d33; color:#e8eefc; }
-    .status { font-size:.85rem; color:#93a4c3; min-height:1.2em; }
-    .row2 { display:flex; gap:8px; margin-top:8px; }
-    .card { background:#14243d; border-radius:16px; padding:16px; }
+    :root { color-scheme: light; --camera-ink:#211d25; --camera-muted:#625a68; --camera-accent:#c5e7df; }
+    * { box-sizing:border-box; }
+    body { min-height:100vh; margin:0; background-color:#f0e9f6; background-image:linear-gradient(rgba(95,73,115,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(95,73,115,.035) 1px,transparent 1px); background-size:28px 28px; color:var(--camera-ink); font-family:Inter,"Segoe UI",system-ui,sans-serif; }
+    .wrap { max-width:560px; margin:0 auto; padding:24px 16px; }
+    .btn-accent { border:1.5px solid #211d25; border-radius:9px; background:#ffd86e; box-shadow:3px 3px 0 #211d25; color:#211d25; }
+    .btn-accent:hover { transform:translate(1px,1px); background:#f3c1cf; box-shadow:2px 2px 0 #211d25; color:#211d25; }
+    video { width:100%; border:2px solid #211d25; border-radius:10px; background:#211d25; max-height:64vh; object-fit:cover; }
+    select, input { width:100%; min-height:44px; padding:.6rem .7rem; border-radius:9px; border:1.5px solid #211d25; background:#fffdfd; box-shadow:2px 2px 0 #211d25; color:var(--camera-ink); }
+    select:focus, input:focus { outline:3px solid #72598a; outline-offset:2px; border-color:#211d25; box-shadow:2px 2px 0 #211d25; }
+    .status { font-size:.85rem; color:var(--camera-muted); min-height:1.2em; }
+    .row2 { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .card { padding:18px; border:2px solid #211d25; border-radius:14px; background:#fffdfd; box-shadow:5px 5px 0 #211d25; }
+    .btn-outline-light { border:1.5px solid #211d25; border-radius:9px; background:#fffdfd; box-shadow:3px 3px 0 #211d25; color:#302836; }
+    .btn-outline-light:hover { transform:translate(1px,1px); border-color:#211d25; background:#d8c5e8; box-shadow:2px 2px 0 #211d25; color:#211d25; }
   </style>
 </head>
 <body>
@@ -104,7 +110,7 @@
       <div class="row2"><button class="btn btn-accent flex-fill">Connect</button></div>
     </form>
     {% if cams %}
-    <p class="status mt-3">Signed in as staff? Claim a device token from the <a href="/monitoring/mobile/sessions" style="color:#6f9dff">device sessions page</a>.</p>
+    <p class="status mt-3">Signed in as staff? Claim a device token from the <a href="/monitoring/mobile/sessions">device sessions page</a>.</p>
     {% endif %}
   </div>
   {% endif %}

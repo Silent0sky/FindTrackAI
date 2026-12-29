@@ -62,6 +62,31 @@ def test_model_registry_manual_toggle(app):
         REGISTRY.set_enabled("yolo", saved_enabled)
 
 
+def test_model_registry_reload_retries_failed_model(app, monkeypatch):
+    from ai.model_loader import REGISTRY
+    saved_model = REGISTRY._yolo
+    saved_state = dict(REGISTRY._status["yolo"])
+    saved_enabled = REGISTRY._enabled["yolo"]
+    try:
+        REGISTRY._yolo = None
+        REGISTRY._enabled["yolo"] = True
+        REGISTRY._status["yolo"] = {
+            "state": "failed", "detail": "previous error", "weights": "configured.pt"}
+
+        def load_yolo():
+            REGISTRY._yolo = object()
+            REGISTRY._status["yolo"].update(state="loaded", detail="ready")
+
+        monkeypatch.setattr(REGISTRY, "_load_yolo", load_yolo)
+        status = REGISTRY.reload_model("yolo")
+        assert status["yolo_state"] == "loaded"
+        assert status["yolo_detail"] == "ready"
+    finally:
+        REGISTRY._yolo = saved_model
+        REGISTRY._status["yolo"] = saved_state
+        REGISTRY._enabled["yolo"] = saved_enabled
+
+
 def test_detector_returns_empty_without_model(app):
     from ai import yolo_detector
     frame = np.zeros((240, 320, 3), dtype=np.uint8)
@@ -156,12 +181,66 @@ def test_latest_candidate_api(app, admin_client):
     assert candidate["camera_name"] == "Notification Camera"
 
 
-def test_dashboard_model_controls_render(admin_client):
-    response = admin_client.get("/dashboard")
-    assert response.status_code == 200
-    assert b"id=\"aiModelModal\"" in response.data
-    assert b"data-ai-model=\"yolo\"" in response.data
-    assert b"data-ai-model=\"dino\"" in response.data
+def test_dashboard_model_controls_render(app, admin_client, tmp_path):
+    original_yolo = app.config["YOLO_WEIGHTS"]
+    original_dino = app.config["DINO_WEIGHTS"]
+    app.config["YOLO_WEIGHTS"] = str(tmp_path / "missing-yolo.pt")
+    app.config["DINO_WEIGHTS"] = str(tmp_path / "missing-dino.pth")
+    try:
+        response = admin_client.get("/dashboard")
+        assert response.status_code == 200
+        assert b"id=\"aiModelModal\"" in response.data
+        assert b"data-ai-model=\"yolo\"" in response.data
+        assert b"data-ai-model=\"dino\"" in response.data
+        assert b"data-model-download=\"yolo\"" in response.data
+        assert b"data-model-download=\"dino\"" in response.data
+    finally:
+        app.config["YOLO_WEIGHTS"] = original_yolo
+        app.config["DINO_WEIGHTS"] = original_dino
+
+
+def test_model_weights_download_uses_configured_path(app, admin_client, monkeypatch, tmp_path):
+    import os
+    import time
+
+    from ai.model_loader import REGISTRY
+    from modules import dashboard
+
+    original_path = app.config["YOLO_WEIGHTS"]
+    configured_path = tmp_path / "custom_models" / "custom-yolo.pt"
+    app.config["YOLO_WEIGHTS"] = str(configured_path)
+    state = dashboard._model_download_state()
+    with state["lock"]:
+        state["jobs"].pop("yolo", None)
+
+    def fake_download(model, path, progress):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as downloaded:
+            downloaded.write(b"model weights")
+        progress(100)
+        return len(b"model weights")
+
+    monkeypatch.setattr(dashboard, "_download_model_file", fake_download)
+    monkeypatch.setattr(REGISTRY, "reload_model", lambda model: {
+        "yolo_state": "disabled", "yolo_detail": ""})
+    try:
+        response = admin_client.post("/dashboard/api/models/yolo/download", json={})
+        assert response.status_code == 202
+
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline:
+            status_response = admin_client.get("/dashboard/api/models/yolo/download")
+            job = status_response.get_json()
+            if job["status"] not in ("downloading", "loading"):
+                break
+            time.sleep(.01)
+
+        assert status_response.status_code == 200
+        assert job["status"] == "complete"
+        assert job["model_state"] == "disabled"
+        assert configured_path.read_bytes() == b"model weights"
+    finally:
+        app.config["YOLO_WEIGHTS"] = original_path
 
 
 def test_dashboard_stat_icons_are_clickable(admin_client):

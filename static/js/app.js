@@ -14,25 +14,25 @@ window.ftFetch = function (url, opts) {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-  // theme persistence
-  const saved = localStorage.getItem("ft-theme") || "dark";
-  document.documentElement.setAttribute("data-bs-theme", saved);
-  const btnTheme = document.getElementById("btnTheme");
-  if (btnTheme) {
-    const setIcon = t => btnTheme.innerHTML = `<i class="bi bi-${t === "dark" ? "sun" : "moon"}"></i>`;
-    setIcon(saved);
-    btnTheme.addEventListener("click", () => {
-      const cur = document.documentElement.getAttribute("data-bs-theme");
-      const next = cur === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-bs-theme", next);
-      localStorage.setItem("ft-theme", next);
-      setIcon(next);
-    });
-  }
   // mobile sidebar
   const sidebar = document.getElementById("sidebar");
   const btnSidebar = document.getElementById("btnSidebar");
-  if (btnSidebar && sidebar) btnSidebar.addEventListener("click", () => sidebar.classList.toggle("open"));
+  const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+  const setSidebarOpen = open => {
+    if (!sidebar || !btnSidebar) return;
+    sidebar.classList.toggle("open", open);
+    if (sidebarBackdrop) sidebarBackdrop.classList.toggle("show", open);
+    btnSidebar.setAttribute("aria-expanded", String(open));
+  };
+  if (btnSidebar && sidebar) {
+    btnSidebar.addEventListener("click", () => setSidebarOpen(!sidebar.classList.contains("open")));
+    sidebarBackdrop?.addEventListener("click", () => setSidebarOpen(false));
+    sidebar.querySelectorAll(".sidebar-nav a").forEach(link =>
+      link.addEventListener("click", () => setSidebarOpen(false)));
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") setSidebarOpen(false);
+    });
+  }
 
   // AI status badge
   const badge = document.getElementById("aiBadge");

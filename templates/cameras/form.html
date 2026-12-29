@@ -9,13 +9,13 @@
 .source-option:nth-child(4),
 .source-option:nth-child(5) { grid-column: span 3; }
 .source-option input { position: absolute; opacity: 0; pointer-events: none; }
-.source-card { height: 100%; min-height: 112px; border: 1px solid var(--ft-border); border-radius: 12px;
-  background: rgba(10,20,40,.18); padding: .85rem; cursor: pointer; transition: .15s ease; }
+.source-card { height: 100%; min-height: 112px; border: 1.5px solid var(--ft-border); border-radius: 10px;
+  background: #fffdfd; box-shadow: 3px 3px 0 #211d25; padding: .85rem; cursor: pointer; transition: .15s ease; }
 .source-card i { display: block; font-size: 1.25rem; color: var(--ft-accent-2); margin-bottom: .45rem; }
 .source-card strong { display: block; font-size: .86rem; }
 .source-card small { color: var(--ft-muted); display: block; margin-top: .25rem; line-height: 1.25; }
-.source-option input:checked + .source-card { border-color: var(--ft-accent); background: rgba(47,111,237,.12);
-  box-shadow: 0 0 0 1px rgba(47,111,237,.18); }
+.source-option input:checked + .source-card { border-color: #211d25; background: #d8c5e8;
+  box-shadow: 3px 3px 0 #211d25, 0 0 0 2px #c5e7df; }
 .config-section { border-top: 1px solid var(--ft-border); padding-top: 1rem; margin-top: 1rem; }
 .setup-summary { position: sticky; top: 76px; }
 @media (max-width: 575px) {

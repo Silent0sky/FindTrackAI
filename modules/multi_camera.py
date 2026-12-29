@@ -24,6 +24,23 @@ bp = Blueprint("multi_camera", __name__, url_prefix="/monitoring")
 MJPEG_BOUNDARY = "findtrackframe"
 
 
+def placeholder_jpeg(text="OFFLINE / NOT STARTED"):
+    """Plain grey JPEG placeholder - clearly marked, never fakes live video."""
+    import numpy as np
+    try:
+        import cv2
+    except ImportError:                      # pragma: no cover
+        return b""
+    img = np.full((270, 480, 3), 38, dtype=np.uint8)
+    img[:, :] = (48, 42, 34)
+    cv2.putText(img, "FINDTRACK AI", (130, 110), cv2.FONT_HERSHEY_SIMPLEX,
+                0.9, (222, 179, 92), 2, cv2.LINE_AA)
+    cv2.putText(img, text, (120, 160), cv2.FONT_HERSHEY_SIMPLEX,
+                0.6, (200, 200, 200), 1, cv2.LINE_AA)
+    ok, buf = cv2.imencode(".jpg", img, [int(cv2.IMWRITE_JPEG_QUALITY), 70])
+    return buf.tobytes() if ok else b""
+
+
 # ---------------------------------------------------------------- pages
 @bp.route("/")
 @login_required
@@ -125,7 +142,6 @@ def _mjpeg_response(worker):
             if jpeg is None:
                 idle += 1
                 # offline placeholder frame (clearly marked, not real video)
-                from camera.worker_frames import placeholder_jpeg
                 yield placeholder_jpeg()
                 if worker._stop_evt.is_set() or idle > 1800:
                     break
@@ -170,8 +186,6 @@ def stream(cid):
 
 
 def _placeholder_response():
-    from camera.worker_frames import placeholder_jpeg
-
     def generate():
         for _ in range(120):          # ~1 minute of placeholder, then close
             yield (b"--" + MJPEG_BOUNDARY.encode() + b"\r\n"
@@ -191,7 +205,6 @@ def latest_frame(cid):
     jpeg = w.get_jpeg() if w else None
     if jpeg:
         return Response(jpeg, mimetype="image/jpeg")
-    from camera.worker_frames import placeholder_jpeg
     return Response(placeholder_jpeg(), mimetype="image/jpeg")
 
 

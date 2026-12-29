@@ -27,14 +27,16 @@
 {% block scripts %}
 <script>
 document.addEventListener("DOMContentLoaded", () => {
-  Chart.defaults.color = "#e8eefc";
+  const colors = getComputedStyle(document.documentElement);
+  Chart.defaults.color = colors.getPropertyValue("--ft-muted").trim() || "#65738A";
+  Chart.defaults.borderColor = "rgba(33, 29, 37, .14)";
   new Chart(document.getElementById("chDaily"), { type: "bar",
     data: { labels: {{ daily | map(attribute='day') | list | tojson }},
-      datasets: [{ data: {{ daily | map(attribute='n') | list | tojson }}, backgroundColor: "#5b8cff" }] },
+      datasets: [{ data: {{ daily | map(attribute='n') | list | tojson }}, backgroundColor: "#c9b3df", borderColor: "#211d25", borderWidth: 1.5, borderRadius: 4 }] },
     options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
   new Chart(document.getElementById("chCam"), { type: "bar",
     data: { labels: {{ per_cam | map(attribute='name') | list | tojson }},
-      datasets: [{ data: {{ per_cam | map(attribute='n') | list | tojson }}, backgroundColor: "#52d27a" }] },
+      datasets: [{ data: {{ per_cam | map(attribute='n') | list | tojson }}, backgroundColor: "#c5e7df", borderColor: "#211d25", borderWidth: 1.5, borderRadius: 4 }] },
     options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
 });
 </script>

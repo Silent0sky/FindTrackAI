@@ -152,6 +152,22 @@ class ModelRegistry:
         with self._lock:
             return self._enabled.get(model, False)
 
+    def reload_model(self, model):
+        """Clear a failed load and retry using the configured weights path."""
+        if model not in self._enabled:
+            raise ValueError(f"unknown AI model: {model}")
+        with self._lock:
+            self._status[model].update(state="not_loaded", detail="")
+            if model == "yolo":
+                self._yolo = None
+                if self._enabled[model]:
+                    self.get_yolo()
+            else:
+                self._dino = None
+                if self._enabled[model]:
+                    self.get_dino()
+            return self.status()
+
     def apply_persisted_settings(self):
         """Restore dashboard model switches from system settings."""
         from database import get_setting

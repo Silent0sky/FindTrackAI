@@ -1,11 +1,35 @@
 """Dashboard: real-database summary cards, chart data, recent activity."""
-from flask import Blueprint, jsonify, render_template, request
+import os
+import tempfile
+import threading
+import urllib.request
+from urllib.parse import urlparse
+
+from flask import Blueprint, current_app, jsonify, render_template, request
 
 from database import db
 from modules.auth import login_required, role_required
 from modules.utils import log_activity
 
 bp = Blueprint("dashboard", __name__)
+
+_MODEL_CONFIG_KEYS = {"yolo": "YOLO_WEIGHTS", "dino": "DINO_WEIGHTS"}
+_MODEL_DOWNLOADS = {
+    "yolo": {
+        "url": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt",
+        "min_bytes": 1_000_000,
+        "max_bytes": 20 * 1024 * 1024,
+    },
+    "dino": {
+        "url": "https://dl.fbaipublicfiles.com/dinov2/dinov2_vits14/dinov2_vits14_pretrain.pth",
+        "min_bytes": 40 * 1024 * 1024,
+        "max_bytes": 160 * 1024 * 1024,
+    },
+}
+_MODEL_DOWNLOAD_HOSTS = {
+    "github.com", "release-assets.githubusercontent.com",
+    "dl.fbaipublicfiles.com",
+}
 
 
 @bp.route("/dashboard")
@@ -72,11 +96,19 @@ def index():
         ai = pipeline.ai_status()
     except Exception:
         pass
+    ai_assets = {}
+    for model, config_key in _MODEL_CONFIG_KEYS.items():
+        path = current_app.config.get(config_key, "")
+        ai_assets[model] = {
+            "filename": os.path.basename(path) if path else "model weights",
+            "available": bool(path and os.path.isfile(path)),
+        }
     return render_template("dashboard.html", cards=cards,
                            daily=daily, per_cam=per_cam, status_dist=status_dist,
                            monthly=list(reversed(monthly)),
                            recent_cases=recent_cases, recent_sightings=recent_sightings,
                            recent_candidates=recent_candidates, recent_events=recent_events,
+                           ai_assets=ai_assets,
                            ai=ai)
 
 
@@ -108,6 +140,132 @@ def model_toggle(model):
 
     from ai import pipeline
     return jsonify(pipeline.ai_status())
+
+
+@bp.route("/dashboard/api/models/<model>/reload", methods=["POST"])
+@role_required("super_admin")
+def model_reload(model):
+    if model not in _MODEL_CONFIG_KEYS:
+        return jsonify({"error": "unknown AI model"}), 404
+
+    from ai.model_loader import REGISTRY
+    status = REGISTRY.reload_model(model)
+    log_activity("ai_model_reload", "ai_model", None,
+                 f"{model} state={status[f'{model}_state']}")
+    from ai import pipeline
+    return jsonify(pipeline.ai_status())
+
+
+@bp.route("/dashboard/api/models/<model>/download", methods=["GET", "POST"])
+@role_required("super_admin")
+def model_download(model):
+    if model not in _MODEL_DOWNLOADS:
+        return jsonify({"error": "unknown AI model"}), 404
+
+    state = _model_download_state()
+    if request.method == "GET":
+        with state["lock"]:
+            job = dict(state["jobs"].get(model, {"model": model, "status": "idle",
+                                                  "progress": 0}))
+        return jsonify(job)
+
+    path = current_app.config.get(_MODEL_CONFIG_KEYS[model])
+    if not path:
+        return jsonify({"error": "model weights path is not configured"}), 500
+    with state["lock"]:
+        job = state["jobs"].get(model, {})
+        if job.get("status") in ("downloading", "loading"):
+            return jsonify(dict(job)), 202
+        if os.path.isfile(path):
+            return jsonify({"error": f"{os.path.basename(path)} already exists. Retry loading instead."}), 409
+        state["jobs"][model] = {
+            "model": model, "status": "downloading", "progress": 0,
+            "filename": os.path.basename(path), "error": "",
+        }
+
+    app = current_app._get_current_object()
+    worker = threading.Thread(
+        target=_download_model_worker, args=(app, model, path, state),
+        daemon=True, name=f"model-download-{model}")
+    try:
+        worker.start()
+    except Exception as exc:
+        current_app.logger.exception("Could not start %s model download", model)
+        _update_download_job(state, model, status="failed", error=str(exc))
+        return jsonify({"error": "could not start model download"}), 500
+    log_activity("ai_model_download", "ai_model", None, f"{model} download started")
+    return jsonify({"model": model, "status": "downloading", "progress": 0}), 202
+
+
+def _model_download_state():
+    return current_app.extensions.setdefault(
+        "ai_model_downloads", {"lock": threading.Lock(), "jobs": {}})
+
+
+def _update_download_job(state, model, **updates):
+    with state["lock"]:
+        state["jobs"].setdefault(model, {"model": model}).update(updates)
+
+
+def _download_model_file(model, path, progress):
+    source = _MODEL_DOWNLOADS[model]
+    directory = os.path.dirname(os.path.abspath(path))
+    os.makedirs(directory, exist_ok=True)
+    fd, temp_path = tempfile.mkstemp(prefix=".findtrack-", suffix=".part", dir=directory)
+    try:
+        req = urllib.request.Request(
+            source["url"], headers={"User-Agent": "FindTrackAI model downloader"})
+        with urllib.request.urlopen(req, timeout=45) as response:
+            final_url = urlparse(response.geturl())
+            if final_url.scheme != "https" or final_url.hostname not in _MODEL_DOWNLOAD_HOSTS:
+                raise ValueError("model download redirected to an untrusted host")
+            raw_size = response.headers.get("Content-Length")
+            total = int(raw_size) if raw_size else 0
+            if total > source["max_bytes"]:
+                raise ValueError("model download exceeds the allowed size")
+            downloaded = 0
+            with os.fdopen(fd, "wb") as output:
+                fd = -1
+                while True:
+                    chunk = response.read(64 * 1024)
+                    if not chunk:
+                        break
+                    downloaded += len(chunk)
+                    if downloaded > source["max_bytes"]:
+                        raise ValueError("model download exceeds the allowed size")
+                    output.write(chunk)
+                    if total:
+                        progress(min(99, int(downloaded * 100 / total)))
+        if downloaded < source["min_bytes"]:
+            raise ValueError("downloaded file is incomplete or invalid")
+        if os.path.isfile(path):
+            raise FileExistsError("model weights appeared before download completed")
+        os.replace(temp_path, path)
+        return downloaded
+    except Exception:
+        if fd >= 0:
+            os.close(fd)
+        if os.path.exists(temp_path):
+            os.remove(temp_path)
+        raise
+
+
+def _download_model_worker(app, model, path, state):
+    with app.app_context():
+        try:
+            size = _download_model_file(
+                model, path,
+                lambda value: _update_download_job(state, model, progress=value))
+            _update_download_job(state, model, status="loading", progress=100)
+            from ai.model_loader import REGISTRY
+            status = REGISTRY.reload_model(model)
+            _update_download_job(
+                state, model, status="complete", progress=100, bytes=size,
+                model_state=status[f"{model}_state"],
+                detail=status[f"{model}_detail"])
+        except Exception as exc:
+            current_app.logger.exception("%s model download failed", model)
+            _update_download_job(state, model, status="failed", error=str(exc))
 
 
 def _one(sql):

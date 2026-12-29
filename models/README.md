@@ -8,6 +8,11 @@ run once with internet, afterwards the app works fully offline:
 python scripts/download_models.py
 ```
 
+Super admins can also download a missing weight file from the Dashboard's
+AI model controls. The app saves it to the existing configured model path.
+This only downloads weights; it does not install or repair Python packages
+or Torch DLLs.
+
 | File                          | Model            | Size    | Used for                        | Required for |
 |-------------------------------|------------------|---------|---------------------------------|--------------|
 | `yolov8n.pt`                  | YOLOv8-nano      | ~6.5 MB | Person detection (bounding boxes + confidence) | Live detection |

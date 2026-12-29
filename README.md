@@ -1,265 +1,224 @@
-# FindTrack AI
+<p align="center">
+  <img src="docs/assets/readme-banner.svg" alt="FindTrack AI — AI-assisted missing-person case management and camera monitoring" width="100%">
+</p>
 
-**AI-Assisted Missing Person Detection & Multi-Camera Monitoring System**
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-6653A6?style=flat-square&logo=python&logoColor=white" alt="Python 3.10 or newer">
+  <img src="https://img.shields.io/badge/Flask-3.0%2B-3C3655?style=flat-square&logo=flask&logoColor=white" alt="Flask 3.0 or newer">
+  <img src="https://img.shields.io/badge/Database-SQLite-55BFA0?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/License-MIT-FF9B83?style=flat-square" alt="MIT License">
+</p>
 
-FindTrack AI lets authorized investigators register missing-person cases,
-monitor USB webcams, Android phones (browser or RTSP) and IP/ONVIF cameras from
-one dashboard, detect people with **YOLO**, compare them against approved
-reference photos with **DINOv2 + cosine similarity**, and review every
-candidate **human-in-the-loop** before any conclusion.
+<p align="center">
+  <strong>AI-assisted case management, camera monitoring, and sighting review — with a human investigator making every decision.</strong>
+</p>
 
-> 🛑 **AI similarity is not proof of identity.** The system never auto-confirms
-> a match. Every candidate requires an investigator decision, and every
-> decision is audit-logged.
+> **Responsible-use notice:** AI similarity is not proof of identity. FindTrack AI does not automatically confirm a person as a match. Every candidate must be reviewed by an authorized investigator.
 
----
+## What FindTrack AI does
 
-## Features
+FindTrack AI is a Flask application for authorized missing-person investigation workflows. It combines case records, reference photos, camera feeds, AI-assisted candidate ranking, public sighting submissions, and investigator review in one application.
 
-- **Roles**: Super Admin · Investigation Officer · Family Member · Public
-  (role-based access on every backend route and frontend page)
-- **Case management**: multi-photo registration, approval workflow, statuses
-  (Pending → Approved → Under Investigation → Possible Match → Found/Closed),
-  search/filters, case history, archive; family contacts never public
-- **AI pipeline**: YOLO person detection → DINOv2 embeddings → cosine
-  similarity vs approved cases → ranked candidates → human verification;
-  detection confidence and similarity stored/displayed separately; dedupe
-  window; explicit "unavailable" status when models are missing (never fakes)
-- **Multi-camera monitoring**: unified dashboard for USB / Android-browser /
-  Android-RTSP / IP / ONVIF cameras; one isolated worker thread per camera;
-  auto-reconnect with backoff; concurrency limit; MJPEG live grid (1×, 2×2,
-  3×3, auto), per-camera start/pause/resume/stop, full-screen, AI toggle,
-  real-time YOLO overlay boxes, LIVE/OFFLINE indicator, FPS + last-frame time
-- **Public portal**: approved-cases directory, case pages, sighting submission
-  with photo + CAPTCHA spam protection + flood guard, About/Contact/Privacy
-- **Sighting verification queue**: evidence photo, AI triage suggestions,
-  link-to-case, verify/reject with remarks, full history
-- **Telegram bot**: candidate alerts (with crop image), sighting alerts,
-  family-submitted case alerts, status updates to consented family contacts,
-  camera-failure alerts, optional public channel publishing, delivery logs,
-  test button
-- **Dashboard**: real-database summary cards + Chart.js charts (daily
-  detections, camera-wise, case statuses, monthly sightings) + recent activity
-- **Reports**: cases, detections, sightings, verification history, camera
-  uptime/errors, notification log — printable pages + CSV export
-- **Security**: scrypt password hashing, CSRF tokens, login rate limiting +
-  lockout, Fernet-encrypted camera credentials, file type/size/content
-  validation, parameterized SQL, protected media, audit logs, `.env` secrets
-- Light/dark theme, responsive layout (mobile-friendly), empty states,
-  confirmations, image previews
+| Area | Capabilities |
+|---|---|
+| Cases and users | Role-based access for super admins, investigators, and family members; case registration, multiple reference photos, review/approval, status tracking, search, and archive |
+| AI assistance | YOLOv8 person detection, DINOv2 visual embeddings, similarity ranking against approved cases, duplicate-alert suppression, and visible model availability |
+| Camera monitoring | USB webcams, Android browser cameras, Android RTSP sources, IP cameras, and ONVIF discovery; live MJPEG views and isolated camera workers |
+| Human review | Candidate and public-sighting queues, investigator decisions and remarks, linked records, and audit history |
+| Public portal | Approved cases and consent-controlled details, plus public sighting submissions with spam protections |
+| Notifications | Optional Telegram alerts and delivery logs, with administrator configuration and a test action |
+| Dashboard and reports | Database-backed summaries, charts, recent activity, printable reports, and CSV export |
+| Interface | Responsive **Pastel Neo-brutalist** design with lavender, mint, peach, sky-blue surfaces, dark outlines, and offset shadows |
 
-## Tech stack
+### AI workflow
 
-Python 3 · Flask · SQLite (WAL) · OpenCV · Ultralytics YOLOv8 ·
-DINOv2 (torch.hub) · NumPy · cosine similarity · Bootstrap 5 + Chart.js
-(vendored locally) · Telegram Bot API. **No paid APIs. No PHP/MySQL/FastAPI.**
-
----
-
-## 1. Installation (Windows)
-
-```bat
-:: 1. Install Python 3.10+ from python.org (tick "Add Python to PATH")
-:: 2. Double-click run.bat  — it will:
-::    - check Python
-::    - create venv\ on first run
-::    - install PyTorch (CPU) + requirements.txt
-::    - start the server and print the URL
+```text
+Camera frame
+   → YOLOv8 person detection
+   → DINOv2 feature embedding
+   → cosine-similarity ranking against approved reference photos
+   → candidate record and optional alert
+   → investigator review (required)
 ```
 
-Or manually:
+Detection confidence and visual similarity are retained as separate values. Similarity can change with clothing, lighting, pose, image quality, and camera angle; it is not an identity probability. See [AI Model Setup](docs/AI_MODEL_SETUP.md) for pipeline behavior and threshold notes.
 
-```bat
-python -m venv venv
-venv\Scripts\activate
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt
-python scripts\download_models.py   :: YOLOv8n + DINOv2 weights (~95 MB, once)
+## Quick start (Windows)
+
+### Requirements
+
+- Windows 10/11 and Python 3.10 or newer on `PATH`
+- Internet access for the initial package and model downloads
+- A few GB of free disk space for Python packages, model weights, and uploaded evidence
+
+### 1. Create an environment and install dependencies
+
+```powershell
+py -3.11 -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt
+```
+
+The commands above install the CPU build of PyTorch. For NVIDIA CUDA, install the PyTorch build that matches the machine's CUDA setup instead; see the [official PyTorch installation selector](https://pytorch.org/get-started/locally/).
+
+### 2. Configure secrets before the first launch
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Edit `.env` and replace `FINDTRACK_SECRET_KEY` with a long random value and `FINDTRACK_ADMIN_PASSWORD` with a unique password. The example file's initial admin password is `Admin@12345`; do not keep that default on a real installation. The first run creates the `admin` account using the configured password.
+
+Generate a secret key with:
+
+```powershell
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Keep `.env` and `instance/cred.key` private. Do not commit credentials, real camera URLs/passwords, bot tokens, or personal case data.
+
+### 3. Get the AI model weights (optional)
+
+The app can run without model weights, but AI detection/matching will report unavailable until the needed files are installed. Choose one method:
+
+```powershell
+python scripts\download_models.py
+```
+
+Or start the app, sign in as a super admin, and use the Dashboard's AI model controls to download missing weights. Downloads are saved to the configured model paths; the default paths are in `models/`. See [models/README.md](models/README.md) for file names, sources, and manual setup.
+
+The first DINOv2 initialization may also need internet access to cache its model code. After the required files and code are cached, inference can run offline.
+
+### 4. Start FindTrack AI
+
+```powershell
 python app.py
 ```
 
-Linux/macOS: same commands with `venv/bin/activate`.
+Open **http://127.0.0.1:5000**. You can also run `run.bat`; on its first run it creates `venv`, installs CPU PyTorch and the requirements, then starts the server. It does not download the model weights automatically.
 
-Open **http://127.0.0.1:5000** — login:
+> The development server binds to `0.0.0.0:5000` for local-network camera access. Keep it on a trusted private network; do not port-forward it or expose it directly to the public internet.
 
-| Account | Password | Note |
+## Configuration
+
+Copy `.env.example` to `.env`. The settings below are the most commonly changed; additional options and defaults are documented in the example file.
+
+| Variable | Purpose |
+|---|---|
+| `FINDTRACK_SECRET_KEY` | Flask session signing secret; set a unique random value |
+| `FINDTRACK_ADMIN_PASSWORD` | Password for the initial `admin` account |
+| `FINDTRACK_DB` | Optional SQLite database file path; default is `database/findtrack.db` |
+| `FINDTRACK_AI_DEVICE` | `auto`, `cpu`, or `cuda`; `auto` uses CUDA only when available |
+| `FINDTRACK_YOLO_WEIGHTS` | Optional override for the YOLO weights path |
+| `FINDTRACK_DINO_WEIGHTS` | Optional override for the DINOv2 weights path |
+| `FINDTRACK_MATCH_THRESHOLD` / `FINDTRACK_ALERT_THRESHOLD` | Similarity thresholds for candidate creation and alerts; tune on your own data |
+| `FINDTRACK_MAX_CAMERAS` | Maximum concurrently managed cameras |
+| `FINDTRACK_RETENTION_DAYS` | Detection-evidence retention period; `0` keeps evidence indefinitely |
+| `FINDTRACK_TELEGRAM_BOT_TOKEN` / `FINDTRACK_TELEGRAM_INVESTIGATOR_CHAT_ID` | Optional Telegram integration; can also be configured in the admin UI |
+| `FINDTRACK_CRED_KEY` | Optional camera-credential encryption key; otherwise generated under `instance/` |
+
+Changing the model path variables does not move existing weight files. Place or download each file at the path configured for that model.
+
+## Model files and availability
+
+| File | Model | Used for |
 |---|---|---|
-| `admin` | `Admin@12345` | created on first run — **change it immediately** (set `FINDTRACK_ADMIN_PASSWORD` in `.env` before first start to choose your own) |
+| `yolov8n.pt` | YOLOv8-nano | Person detection and bounding boxes |
+| `dinov2_vits14_pretrain.pth` | DINOv2 ViT-S/14 | Visual feature embeddings and case comparison |
 
-Create investigator accounts under **Users**, family accounts self-register.
+The Dashboard reports each model's load state and device. Missing or unloadable models are shown as unavailable; the app does not fabricate detections or candidates. Downloading weights does **not** install or repair Python packages. In particular, a PyTorch error such as `DLL load failed while importing _C` is a Python/Torch runtime problem, not a missing weights file. Check that the intended virtual environment is active and install a compatible PyTorch build.
 
-**GPU (optional):** if you have an NVIDIA GPU, install the normal
-`pip install torch torchvision` (CUDA build) instead of the CPU index — the
-app checks `torch.cuda.is_available()` and prints `device: cuda`; otherwise it
-falls back to CPU automatically.
+For detailed setup and troubleshooting, see [AI Model Setup](docs/AI_MODEL_SETUP.md) and [Model Weights](models/README.md).
 
-## 2. SQLite database
+## Camera setup
 
-Created and schema-initialized automatically at
-`database/findtrack.db` (WAL mode, foreign keys, 14 tables, migration
-mechanism via `PRAGMA user_version`). Delete the file to reset the app.
-
-## 3. Environment configuration
-
-Copy `.env.example` → `.env` and edit (all optional; documented inline):
-secret key, admin password, AI device, thresholds, camera limits, retention,
-Telegram credentials. `.env` is never committed.
-
-## 4. Model weights
-
-See **models/README.md** / `docs/AI_MODEL_SETUP.md`. Short version:
-`python scripts/download_models.py` — needs internet once; afterwards fully
-offline. Without weights the UI shows explicit `failed`/`disabled` states and
-produces no AI results (nothing is fabricated).
-
-## 5. Cameras
-
-Full guide: **docs/CAMERA_SETUP.md**. Summary:
-
-| Type | How it connects |
+| Source | Connection |
 |---|---|
-| USB Webcam | device index, detected via "Detect webcams" |
-| Android Browser | phone opens `/monitoring/mobile`, enters a device token, frames stream to the server (multiple phones supported) |
-| Android RTSP | phone runs an RTSP streamer app (the normal camera app does NOT provide RTSP); add its `rtsp://…` URL |
-| IP / ONVIF | RTSP URL or IP+port+path+credentials; ONVIF WS-Discovery + GetStreamUri supported, manual add always possible |
+| USB webcam | Select a detected device index in Camera Management |
+| Android browser camera | Create a device session, then open `/monitoring/mobile` on the phone; use HTTPS for LAN camera permission |
+| Android RTSP camera | Use a compatible RTSP-streaming app and enter its RTSP URL |
+| IP / ONVIF camera | Add an RTSP URL manually or use ONVIF discovery on a LAN that permits multicast |
 
-Every camera gets its own worker thread with automatic reconnection; a failed
-camera never affects the others. RTSP ports must never be exposed to the
-internet.
+Each camera has its own worker and reconnect handling, so an unavailable feed should not stop other cameras. Only connect cameras you are authorized to monitor. Never expose RTSP ports to the public internet.
 
-## 6. Telegram notifications
+See the complete [Camera Setup Guide](docs/CAMERA_SETUP.md), including Android HTTPS, network requirements, and troubleshooting.
 
-1. Create a bot with **@BotFather** → copy the token.
-2. Get your chat ID (e.g. send the bot a message, then check
-   `https://api.telegram.org/bot<TOKEN>/getUpdates`).
-3. Admin → **Telegram Alerts** → paste token + chat ID → configure which
-   alerts fire → **Send test**.
-4. Add extra recipients (investigators, verified family chats, public channel).
+## Telegram notifications
 
-Family notifications are sent **only** to verified, consented family contacts
-(consent toggle on each case). Delivery success/failure is logged per message.
+1. Create a bot with Telegram's `@BotFather`.
+2. Configure the bot token and investigator chat in **Admin → Telegram Alerts** (or through `.env`).
+3. Select the events to receive and use the built-in test action.
+4. Review message delivery results in the notification logs.
 
-## 7. Local HTTPS for Android browser camera
+Family notifications are limited to verified, consented contacts. Treat bot tokens and chat identifiers as secrets.
 
-Phone browsers only grant camera access in a **secure context** (HTTPS or
-localhost). For LAN testing with a phone:
+## Database tables
 
-```bat
-:: one-time (in the activated venv)
-pip install pyopenssl
-```
+SQLite is initialized automatically from [`database/schema.sql`](database/schema.sql). The schema contains these 14 application tables:
 
-then run the HTTPS dev server instead of `python app.py`:
-
-```bat
-python scripts\run_https_dev.py
-```
-
-which serves **https://\<PC-IP\>:5000** with an ad-hoc self-signed certificate
-(the phone will show a certificate warning — accept it; this is for local
-development only). Also set `FINDTRACK_HTTPS=1` in `.env` so session cookies
-get the Secure flag. On the phone open `https://<PC-IP>:5000/monitoring/mobile`.
-The production-safe alternative is a real certificate (e.g. a local CA or a
-reverse proxy) — do not expose this dev server directly to the internet.
-
-The script exists in `scripts/run_https_dev.py`; if you prefer plain HTTP,
-note the phone page will explicitly tell you why the camera cannot start.
-
-## 8. Firewall / network troubleshooting
-
-- Allow inbound TCP **5000** (web + phone frames) in Windows Defender Firewall
-  for Python/private networks.
-- Server and cameras must be on the same reachable network — **Wi-Fi client
-  isolation must be OFF**; router "guest" networks usually isolate devices.
-- RTSP: allow outbound to camera port 554 (or the phone streamer's port, often
-  8080). Test with the **Test connection** button, which reports a specific
-  reason (URL, credentials, firewall, path).
-- ONVIF discovery uses UDP multicast 239.255.255.250:3702 — it does not work
-  across VLANs or multicast-blocking networks; add cameras manually then.
-
-## 9. Running & stopping
-
-- Start: `run.bat` (or `python app.py`). The console prints the URL; `Ctrl+C`
-  stops the server and shuts down all camera workers cleanly.
-- The app binds `0.0.0.0:5000` for LAN device access — keep it on a private
-  network; do not port-forward it to the internet.
-
-## 10. Tests
-
-```bat
-python -m pytest tests\ -q
-```
-
-58 automated tests (auth/RBAC/CSRF, cases, uploads, approval, sightings,
-verification, AI math + availability, camera workers, Telegram handling, DB
-integrity, upload security). See **docs/TESTING_REPORT.md** for results,
-including what was verified end-to-end here and which checks need real
-hardware.
-
-## 11. Project structure
-
-```
-FindTrackAI/
-├── app.py                  # app factory, blueprint registration, camera autostart
-├── config.py               # env-driven configuration
-├── requirements.txt  .env.example  run.bat  README.md
-├── database/
-│   ├── schema.sql          # 14 tables, FKs, indexes
-│   ├── db.py               # helpers, WAL, init + migrations (user_version)
-│   └── migrations/
-├── modules/                # Flask blueprints (one per feature)
-│   ├── auth.py  missing_persons.py  public_portal.py  sightings.py
-│   ├── ai_detection.py  camera_manager.py  multi_camera.py
-│   ├── verification.py  telegram_bot.py  reports.py  admin.py
-│   └── utils.py  dashboard.py
-├── ai/
-│   ├── yolo_detector.py    # Stage 1
-│   ├── feature_extractor.py# Stage 2 (DINOv2)
-│   ├── similarity.py       # Stage 3 (cosine)
-│   ├── pipeline.py         # orchestration + dedupe + persistence
-│   └── model_loader.py     # availability registry (explicit states)
-├── camera/
-│   ├── usb_camera.py  browser_camera.py  rtsp_camera.py  ip_camera.py
-│   ├── onvif_discovery.py  # WS-Discovery + minimal ONVIF SOAP client
-│   ├── camera_worker.py    # one isolated thread per camera
-│   └── manager.py          # registry, limits, autostart, status
-├── templates/  static/     # Bootstrap 5 + Chart.js (vendored), dark/light
-├── uploads/                # missing_persons/ detections/ sightings/
-├── models/                 # weights (downloaded) + README
-├── scripts/download_models.py  scripts/run_https_dev.py
-├── logs/                   # findtrack.log
-└── tests/                  # pytest suite (58 tests)
-```
-
-## 12. Usage walkthrough (demo script)
-
-1. Login as `admin` → **Users** → create an investigator account.
-2. **Missing Persons → Register Case** (photos + details) → open the case →
-   **Approve** (publishes + computes embeddings).
-3. **Camera Management** → add a USB webcam → **Start** (or add a phone).
-4. **Live Monitoring** → grid shows real video with YOLO boxes and LIVE/FPS.
-5. When someone is detected with similarity ≥ threshold → candidate appears
-   in **Verification** → investigator verifies/rejects with remarks → case
-   moves to *Possible Match* on verify; Telegram alert fired if configured.
-6. Public portal (`/`): browse approved cases, submit a sighting (CAPTCHA) →
-   appears in **Public Sightings** → review → verify/reject (audited).
-7. **Reports** → open any report → print or export CSV.
-
-## 13. Troubleshooting
-
-| Problem | Fix |
+| Table | Stores |
 |---|---|
-| `AI LIMITED` banner on dashboard | weights missing — run `scripts/download_models.py`; the banner lists the exact reason |
-| YOLO/DINO load error in log | delete the bad weights file, re-download; check disk space |
-| Camera card red `ERROR` | read the message on the card; use **Test connection**; check firewall/isolation |
-| Phone camera won't start | use HTTPS (§7) or open from the PC itself; allow the permission |
-| No candidates although faces look similar | thresholds too high, or DINOv2 not loaded, or case not approved; check dashboard banner + case **Re-embed** |
-| Too many Telegram failures | check token/chat id with **Send test**; check internet; see delivery log |
-| Forgot admin password | delete `database/findtrack.db` (resets everything) or use another super admin (Users → Reset PW) |
-| Port already in use | change the port at the bottom of `app.py` or stop the other app |
+| `users` | User accounts, password hashes, and roles |
+| `missing_persons` | Case records, status, and consent-related fields |
+| `missing_person_images` | Reference images associated with cases |
+| `cameras` | Camera configuration and connection metadata |
+| `camera_status_logs` | Camera status changes and errors |
+| `sightings` | Public or investigator-submitted sighting records |
+| `detections` | AI candidate detections, scores, and evidence references |
+| `ai_embeddings` | Visual feature vectors for approved reference images |
+| `verification_records` | Investigator review decisions and remarks |
+| `telegram_accounts` | Configured Telegram recipients and account links |
+| `notification_logs` | Notification attempts and delivery status |
+| `activity_logs` | Auditable user and system activity |
+| `device_sessions` | Authenticated Android browser-camera sessions |
+| `system_settings` | Runtime-adjustable application settings |
 
----
+Database migrations are in [`database/migrations/`](database/migrations/). The database file is created locally and can be relocated with `FINDTRACK_DB`; it is runtime data, not a source file to commit or share.
 
-FindTrack AI — BCA final-year project. Local deployment, free/open components
-only. Design limitation by intent: assist investigators, never replace human
-identity decisions.
+## Project map
+
+| Path | Responsibility |
+|---|---|
+| [`app.py`](app.py), [`config.py`](config.py) | Flask application setup, configuration, and blueprint registration |
+| [`modules/`](modules/) | Authentication, cases, cameras, detection APIs, dashboard, sightings, verification, reports, Telegram, and admin routes |
+| [`ai/`](ai/) | Model loading, YOLO detection, DINOv2 feature extraction, similarity, and pipeline orchestration |
+| [`camera/`](camera/) | USB/browser/RTSP inputs, ONVIF discovery, camera workers, and lifecycle management |
+| [`database/`](database/) | SQLite access, schema, and versioned migrations |
+| [`templates/`](templates/), [`static/`](static/) | Flask pages, shared Pastel Neo-brutalist CSS, JavaScript, and locally bundled UI libraries |
+| [`models/`](models/) | Model setup instructions; weight files are downloaded separately |
+| [`scripts/`](scripts/) | Model downloader and local HTTPS development server |
+| [`tests/`](tests/) | Pytest coverage for authentication, AI, cameras, cases, and workflows |
+| [`docs/`](docs/) | AI and camera guides, a dated test report, and README banner artwork |
+| `uploads/`, `logs/`, `instance/` | Local runtime evidence, logs, and generated credential key; keep private |
+
+Important feature modules include `modules/auth.py`, `modules/missing_persons.py`, `modules/camera_manager.py`, `modules/multi_camera.py`, `modules/ai_detection.py`, `modules/verification.py`, `modules/sightings.py`, `modules/reports.py`, `modules/telegram_bot.py`, and `modules/dashboard.py`.
+
+## Run the tests
+
+From the activated virtual environment:
+
+```powershell
+python -m pytest tests -q
+```
+
+Tests use isolated test databases and do not require live cameras or Telegram credentials. Physical camera feeds, real Telegram delivery, and hardware-specific GPU behavior require separate manual checks. [`docs/TESTING_REPORT.md`](docs/TESTING_REPORT.md) is a dated validation snapshot; run the command above for the current test result.
+
+## Common troubleshooting
+
+| Symptom | What to check |
+|---|---|
+| Dashboard says a model is unavailable | Check its displayed reason, confirm the expected file exists at the configured path, then use the model download or retry action |
+| `DLL load failed while importing _C` | Confirm the active Python is the app's virtual environment and that Torch/torchvision are a compatible build; weights alone cannot fix this |
+| No candidates appear | Confirm YOLO and DINOv2 are loaded, the case is approved and has reference embeddings, and thresholds are suitable for your images |
+| Phone cannot start its camera | Phone browsers require a secure context; use HTTPS for LAN access, allow camera permission, and check that phone and server can reach each other |
+| Camera remains offline | Use Camera Management's connection test; check stream URL, credentials, firewall, camera availability, and Wi-Fi client isolation |
+| Telegram test fails | Recheck the bot token and chat ID, confirm the bot can message that chat, and inspect notification logs |
+| Port 5000 is already in use | Stop the other local service using the port before starting FindTrack AI |
+
+For phone-camera HTTPS development, run `python scripts\run_https_dev.py` from the virtual environment and set `FINDTRACK_HTTPS=1`. The development certificate is self-signed; do not use this development server as a public production endpoint.
+
+## License
+
+This project is distributed under the [MIT License](LICENSE). Third-party libraries, YOLO/Ultralytics, and DINOv2 code or weights are subject to their own licenses and usage terms; review those before redistribution or deployment. See the [license file](LICENSE).
