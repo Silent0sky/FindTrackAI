@@ -1,0 +1,40 @@
+{% extends "public/base_public.html" %}
+{% block title %}Privacy Policy{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:820px;">
+  <h3>Privacy Policy</h3>
+  <p class="text-secondary">Last updated: December 2026 — local demonstration deployment.</p>
+
+  <h5>What we collect</h5>
+  <ul>
+    <li>Missing-person records: only the information needed to identify and locate a missing person (name or alias, approximate age, last-seen details, description, photographs).</li>
+    <li>Sighting reports: location, approximate time, optional photo, optional contact details, and the IP address of the submission (for spam protection only).</li>
+    <li>Detection evidence: cropped images of detected persons from authorized cameras, with camera name, location and timestamp.</li>
+  </ul>
+
+  <h5>What we never do</h5>
+  <ul>
+    <li>We do not publish family contact details.</li>
+    <li>We do not publish unverified claims about any person.</li>
+    <li>We do not treat AI similarity as identity; no automated finding is ever produced.</li>
+    <li>We do not retain continuous camera recordings; only small detection evidence images are stored, under a configurable retention period.</li>
+    <li>We do not expose camera streams to the public internet.</li>
+  </ul>
+
+  <h5>Who can see what</h5>
+  <ul>
+    <li>Public visitors see only approved cases with family consent and limited fields.</li>
+    <li>Investigators and administrators see case details, sightings and candidate matches.</li>
+    <li>Family members see their own submitted cases and status updates.</li>
+  </ul>
+
+  <h5>Correcting or removing records</h5>
+  <p>To correct or remove inaccurate information about yourself or a person you represent, contact the
+  operating organization (see <a href="/contact">Contact</a>). Authorized administrators can edit or archive
+  any record, and archived cases stop appearing everywhere, including the public directory.</p>
+
+  <h5>Security</h5>
+  <p>Passwords are hashed; camera credentials are encrypted at rest; all administrative actions are audit-logged;
+  role-based access control protects every route.</p>
+</div>
+{% endblock %}

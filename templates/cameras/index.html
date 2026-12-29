@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Camera Management{% endblock %}
+{% block topbar %}Camera Management{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h6 class="mb-0">{{ rows|length }} camera(s) configured</h6>
+  <div class="d-flex gap-2">
+    <button class="btn btn-outline-secondary" id="btnWebcams"><i class="bi bi-usb"></i> Detect webcams</button>
+    {% if current_user()['role'] in ('super_admin','investigator') %}
+    <a class="btn btn-accent" href="/cameras/new"><i class="bi bi-plus-lg"></i> Add Camera</a>
+    {% endif %}
+  </div>
+</div>
+<div id="webcamInfo" class="alert alert-info small" hidden></div>
+
+<div class="row g-3">
+  {% for r in rows %}
+  {% set s = statuses.get(r.id) %}
+  <div class="col-md-6 col-xl-4">
+    <div class="panel panel-pad h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <strong>{{ r.name }}</strong>
+          <div class="text-secondary small">{{ type_labels[r.camera_type] }} · {{ r.location or 'no location' }}</div>
+        </div>
+        <span class="status-pill {{ 'st-approved' if s and s.status == 'online' else 'st-rejected' if not s or s.status in ('idle','stopped') else 'st-pending_approval' }}">
+          {{ (s.status.upper() if s else 'IDLE') }}</span>
+      </div>
+      <div class="small text-secondary mt-2">
+        AI: {{ 'ON' if r.ai_enabled else 'OFF' }} · Enabled: {{ 'Yes' if r.is_enabled else 'No' }}
+        {% if s and s.fps %} · {{ s.fps }} fps{% endif %}
+        {% if s and s.last_frame_at %} · frame {{ fmt_dt(s.last_frame_at) }}{% endif %}
+      </div>
+      {% if s and s.status == 'error' %}<div class="small text-danger mt-1">{{ s.last_error }}</div>{% endif %}
+      <div class="d-flex flex-wrap gap-1 mt-2">
+        <button class="btn btn-sm btn-outline-success" onclick="ctl({{ r.id }},'start')"><i class="bi bi-play-fill"></i> Start</button>
+        <button class="btn btn-sm btn-outline-secondary" onclick="ctl({{ r.id }},'pause')"><i class="bi bi-pause-fill"></i></button>
+        <button class="btn btn-sm btn-outline-secondary" onclick="ctl({{ r.id }},'resume')"><i class="bi bi-skip-forward-fill"></i></button>
+        <button class="btn btn-sm btn-outline-danger" onclick="ctl({{ r.id }},'stop')"><i class="bi bi-stop-fill"></i></button>
+        <button class="btn btn-sm btn-outline-secondary" onclick="testCam({{ r.id }})"><i class="bi bi-plug"></i> Test</button>
+        {% if current_user()['role'] in ('super_admin','investigator') %}
+        <a class="btn btn-sm btn-outline-secondary" href="/cameras/{{ r.id }}/edit"><i class="bi bi-pencil"></i></a>
+        {% endif %}
+        {% if current_user()['role'] == 'super_admin' %}
+        <form method="post" action="/cameras/{{ r.id }}/delete" data-confirm="Remove camera {{ r.name }}?" class="m-0">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12"><div class="panel empty-state"><i class="bi bi-camera-video-off"></i>
+    No cameras configured. Add a USB webcam, Android phone, RTSP or IP camera.</div></div>
+  {% endfor %}
+</div>
+
+<div class="row g-3 mt-3">
+  <div class="col-lg-5">
+    <div class="panel panel-pad">
+      <h6><i class="bi bi-phone"></i> Android phone cameras</h6>
+      <p class="small text-secondary mb-1">Two phone modes are supported:</p>
+      <ul class="small text-secondary">
+        <li><strong>Browser camera</strong> — open the mobile page on the phone; frames stream over Wi-Fi.
+          <a href="/monitoring/mobile/sessions">Manage device tokens</a> ·
+          <a href="/monitoring/mobile" target="_blank">Open mobile page</a></li>
+        <li><strong>Android RTSP</strong> — install an RTSP streaming app (e.g. an IP Webcam app) on the phone,
+          then add an "Android RTSP" camera with the phone's RTSP URL.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="panel panel-pad">
+      <h6><i class="bi bi-clock-history"></i> Recent camera events</h6>
+      <div style="max-height:260px;overflow-y:auto;">
+      {% for l in logs %}
+        <div class="small py-1 border-bottom border-secondary-subtle">
+          <span class="badge {{ 'bg-success' if l.event_type=='online' else 'bg-danger' if l.event_type in ('offline','error') else 'bg-secondary' }}">{{ l.event_type }}</span>
+          Camera #{{ l.camera_id }} · {{ l.message or '' }} <span class="text-secondary">{{ fmt_dt(l.created_at) }}</span>
+        </div>
+      {% else %}<div class="empty-state"><i class="bi bi-inbox"></i>No events recorded yet.</div>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function ctl(id, action) {
+  ftFetch(`/cameras/api/${id}/control`, { method: "POST", json: { action } })
+    .then(r => r.json()).then(() => { location.reload(); });
+}
+function testCam(id) {
+  ftFetch("/cameras/api/test", { method: "POST", json: { id } })
+    .then(r => r.json()).then(res => alert(res.message));
+}
+document.getElementById("btnWebcams").addEventListener("click", () => {
+  fetch("/cameras/api/webcams").then(r => r.json()).then(res => {
+    const box = document.getElementById("webcamInfo");
+    box.hidden = false;
+    box.textContent = res.devices.length
+      ? "Detected webcams: " + res.devices.map(d => `#${d.index} (${d.size[0]}×${d.size[1]})`).join(", ")
+      : "No USB webcams detected (a camera in use by another app will not be detected).";
+  });
+});
+</script>
+{% endblock %}

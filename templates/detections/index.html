@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}AI Detections{% endblock %}
+{% block topbar %}AI Detections{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+  <form class="d-flex gap-2" method="get">
+    <input class="form-control" style="max-width:220px" name="q" value="{{ q }}" placeholder="Search person / case / camera">
+    <select class="form-select" style="max-width:180px" name="status">
+      <option value="">All statuses</option>
+      {% for s in ['new_candidate','under_review','verified','rejected','escalated'] %}
+      <option value="{{ s }}" {{ 'selected' if status_sel == s }}>{{ s.replace('_',' ') }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-outline-secondary btn-sm">Filter</button>
+  </form>
+  <div class="d-flex gap-2">
+    <span class="status-pill st-new_candidate">New: {{ counts.get('new_candidate', 0) }}</span>
+    <span class="status-pill st-verified">Verified: {{ counts.get('verified', 0) }}</span>
+    <span class="status-pill st-rejected">Rejected: {{ counts.get('rejected', 0) }}</span>
+  </div>
+</div>
+<div class="table-responsive panel">
+  <table class="table table-hover ft-table mb-0">
+    <thead><tr><th>Crop</th><th>Case</th><th>Camera</th><th>Time</th><th>YOLO</th><th>Similarity</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for d in rows %}
+      <tr>
+        <td>{% if d.crop_path %}<img class="person-thumb" src="/media/{{ d.crop_path }}">{% else %}—{% endif %}</td>
+        <td><code class="small">{{ d.case_code }}</code> {{ d.full_name }}</td>
+        <td>{{ d.camera_name }}<div class="text-secondary small">{{ d.camera_location }}</div></td>
+        <td class="text-secondary">{{ fmt_dt(d.created_at) }}</td>
+        <td>{{ '%.0f%%'|format(d.detection_confidence * 100) }}</td>
+        <td>{{ '%.3f'|format(d.similarity_score) }}</td>
+        <td><span class="status-pill st-{{ d.status }}">{{ d.status.replace('_',' ') }}</span></td>
+        <td><a class="btn btn-sm btn-outline-secondary" href="/verification?status=all">Verify</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8"><div class="empty-state"><i class="bi bi-robot"></i>No detections recorded yet. Start a camera with AI enabled.</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

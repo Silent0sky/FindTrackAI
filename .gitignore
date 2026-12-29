@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Secrets & local data
+.env
+instance/
+database/*.db
+database/*.db-*
+
+# Runtime artifacts
+logs/*.log
+uploads/missing_persons/*
+uploads/detections/*
+uploads/sightings/*
+!uploads/**/.gitkeep
+
+# Model weights (download separately - see models/README.md)
+models/*.pt
+models/*.pth
+
+# OS
+Thumbs.db
+.DS_Store

@@ -1,0 +1,16 @@
+{% extends "public/base_public.html" %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:680px;">
+  <h3>Contact</h3>
+  <p class="text-secondary">FindTrack AI is operated by authorized investigation staff. To reach the team:</p>
+  <ul>
+    <li><strong>Emergency:</strong> contact your local police service first.</li>
+    <li><strong>Sightings:</strong> use the <a href="/sighting">sighting report form</a> — it reaches investigators immediately.</li>
+    <li><strong>Case inquiries:</strong> registered family members can log in and message investigators on their case page.</li>
+    <li><strong>Corrections / removal requests:</strong> see the <a href="/privacy">Privacy Policy</a> for the correction process.</li>
+  </ul>
+  <div class="alert alert-secondary small">This deployment runs locally for demonstration and training.
+  Replace these contacts with your organization's real details in production.</div>
+</div>
+{% endblock %}

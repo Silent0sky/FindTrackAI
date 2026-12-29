@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}FindTrack AI{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/icons/bootstrap-icons.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛰️</text></svg>">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon"><i class="bi bi-broadcast-pin"></i></span>
+      <div>
+        <div class="brand-name">FindTrack AI</div>
+        <div class="brand-sub">Missing Person Detection</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/dashboard" class="{{ 'active' if request.path == '/dashboard' }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+      <a href="/missing-persons/" class="{{ 'active' if request.path.startswith('/missing-persons') }}"><i class="bi bi-person-vcard"></i> Missing Persons</a>
+      <a href="/sightings/" class="{{ 'active' if request.path.startswith('/sightings') }}"><i class="bi bi-eye"></i> Public Sightings</a>
+      <a href="/detections/" class="{{ 'active' if request.path.startswith('/detections') }}"><i class="bi bi-robot"></i> AI Detections</a>
+      <a href="/cameras/" class="{{ 'active' if request.path.startswith('/cameras') }}"><i class="bi bi-camera-video"></i> Camera Management</a>
+      <a href="/monitoring/" class="{{ 'active' if request.path.startswith('/monitoring') }}"><i class="bi bi-grid-3x3-gap"></i> Live Monitoring</a>
+      <a href="/verification/" class="{{ 'active' if request.path.startswith('/verification') }}"><i class="bi bi-patch-check"></i> Verification</a>
+      {% if current_user() and current_user()['role'] == 'super_admin' %}
+      <a href="/admin/telegram" class="{{ 'active' if request.path.startswith('/admin/telegram') }}"><i class="bi bi-telegram"></i> Telegram Alerts</a>
+      {% endif %}
+      {% if current_user() and current_user()['role'] in ('super_admin','investigator') %}
+      <a href="/reports/" class="{{ 'active' if request.path.startswith('/reports') }}"><i class="bi bi-file-earmark-bar-graph"></i> Reports</a>
+      {% endif %}
+      {% if current_user() and current_user()['role'] == 'super_admin' %}
+      <a href="/admin/users" class="{{ 'active' if request.path.startswith('/admin/users') }}"><i class="bi bi-people"></i> Users</a>
+      <a href="/admin/settings" class="{{ 'active' if request.path.startswith('/admin/settings') }}"><i class="bi bi-gear"></i> Settings</a>
+      {% endif %}
+      {% if current_user() and current_user()['role'] in ('super_admin','investigator') %}
+      <a href="/admin/activity" class="{{ 'active' if request.path.startswith('/admin/activity') }}"><i class="bi bi-clock-history"></i> Activity Logs</a>
+      {% endif %}
+    </nav>
+    <div class="sidebar-foot">
+      <a href="/" target="_blank" class="btn btn-outline-secondary btn-sm w-100 mb-2"><i class="bi bi-box-arrow-up-right"></i> Public Portal</a>
+      {% if current_user() %}
+      <div class="user-chip">
+        <div class="avatar">{{ current_user()['username'][:1]|upper }}</div>
+        <div class="flex-grow-1 min-w-0">
+          <div class="user-name text-truncate">{{ current_user()['username'] }}</div>
+          <div class="user-role">{{ current_user()['role'].replace('_',' ') }}</div>
+        </div>
+      </div>
+      <form method="post" action="/logout" class="mt-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-secondary btn-sm w-100"><i class="bi bi-box-arrow-right"></i> Sign out</button>
+      </form>
+      {% endif %}
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <button class="btn btn-icon d-lg-none" id="btnSidebar" aria-label="Menu"><i class="bi bi-list"></i></button>
+      <div class="topbar-title">{% block topbar %}{% endblock %}</div>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <button class="badge-ai" id="aiBadge" type="button"
+                title="AI pipeline status"
+                {% if request.path == '/dashboard' %}
+                data-bs-toggle="modal" data-bs-target="#aiModelModal"
+                {% else %}disabled{% endif %}>
+          <i class="bi bi-cpu"></i> AI
+        </button>
+        <button class="btn btn-icon" id="btnTheme" aria-label="Toggle theme"><i class="bi bi-sun"></i></button>
+      </div>
+    </header>
+    <main class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for cat, msg in messages %}
+          <div class="alert alert-{{ 'danger' if cat=='danger' else cat }} alert-dismissible fade show" role="alert">
+            {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="app-foot">
+      FindTrack AI — AI similarity is <strong>not</strong> proof of identity. Every candidate requires human verification.
+    </footer>
+  </div>
+</div>
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100">
+  <div id="candidateToast" class="toast" role="status" aria-live="polite"
+       aria-atomic="true" data-bs-delay="10000">
+    <div class="toast-header">
+      <i class="bi bi-person-check-fill text-warning me-2"></i>
+      <strong class="me-auto">Possible missing-person match</strong>
+      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+    <div class="toast-body">
+      <div id="candidateToastText"></div>
+      <a id="candidateToastLink" class="btn btn-sm btn-accent mt-2" href="/verification?status=new_candidate">
+        Review candidate
+      </a>
+    </div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

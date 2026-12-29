@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Report - Sightings{% endblock %}
+{% block topbar %}Report · Public sightings ({{ days }} days){% endblock %}
+{% block content %}
+<div class="d-flex gap-2 mb-2 print-hide">
+  <a class="btn btn-sm btn-outline-secondary" href="/reports/sightings?days={{ days }}&format=csv"><i class="bi bi-download"></i> CSV</a>
+  <button class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+</div>
+<div class="table-responsive panel">
+  <table class="table table-sm ft-table mb-0">
+    <thead><tr><th>Ticket</th><th>Submitted</th><th>Location</th><th>Seen at</th><th>Case</th><th>Status</th><th>Reviewer</th><th>Remarks</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr><td>{{ r.ticket_code }}</td><td>{{ fmt_dt(r.created_at) }}</td><td>{{ r.location }}</td>
+        <td>{{ fmt_dt(r.seen_at) }}</td><td>{{ r.case_code or '' }}</td>
+        <td>{{ r.status.replace('_',' ') }}</td><td>{{ r.reviewer or '' }}</td><td class="small">{{ r.review_remarks }}</td></tr>
+      {% else %}<tr><td colspan="8" class="text-center text-secondary py-4">No sightings in this period.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

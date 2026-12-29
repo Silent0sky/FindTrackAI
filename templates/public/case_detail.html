@@ -1,0 +1,35 @@
+{% extends "public/base_public.html" %}
+{% block title %}{{ row.full_name }} - {{ row.case_code }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-md-4">
+      {% if images %}
+      <img class="thumb-lg mb-2" src="/media/{{ images[0].file_path }}" alt="{{ row.full_name }}">
+      {% if images|length > 1 %}
+      <div class="d-flex gap-2 flex-wrap">
+        {% for im in images[1:4] %}<img class="person-thumb" src="/media/{{ im.file_path }}">{% endfor %}
+      </div>
+      {% endif %}
+      {% endif %}
+    </div>
+    <div class="col-md-8">
+      <h3>{{ row.full_name }} <span class="status-pill st-{{ row.status }}">{{ row.status.replace('_',' ') }}</span></h3>
+      <p class="text-secondary"><code>{{ row.case_code }}</code></p>
+      <table class="table ft-table">
+        <tr><th>Age (approx.)</th><td>{{ row.age or 'unknown' }}</td></tr>
+        {% if row.gender and row.gender != 'unknown' %}<tr><th>Gender</th><td>{{ row.gender|capitalize }}</td></tr>{% endif %}
+        <tr><th>Last seen</th><td>{{ row.last_seen_date }} — {{ row.last_seen_location }}</td></tr>
+        {% if row.clothing_description %}<tr><th>Clothing</th><td>{{ row.clothing_description }}</td></tr>{% endif %}
+        {% if row.identifying_description %}<tr><th>Identifying features</th><td>{{ row.identifying_description }}</td></tr>{% endif %}
+      </table>
+      <div class="alert alert-secondary small">
+        If you have seen this person, do not approach them yourself if there is any safety concern.
+        <a href="/sighting?case={{ row.case_code }}">Submit a sighting report</a> — authorized investigators will follow up.
+        Contact details of the family are not published.
+      </div>
+      <a class="btn btn-accent" href="/sighting"><i class="bi bi-eye"></i> I saw this person</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

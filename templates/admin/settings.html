@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}System Settings{% endblock %}
+{% block topbar %}System Settings{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-lg-6">
+    <div class="panel panel-pad">
+      <h6>AI matching & cameras</h6>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row">
+          {% for key, label, hint in [
+            ('match_threshold','Candidate threshold','Minimum visual similarity to record a candidate (0.1–0.95)'),
+            ('alert_threshold','Alert threshold','Similarity above which Telegram alerts fire'),
+            ('dedupe_window_min','Dedupe window (min)','Suppress repeat alerts for the same camera+person'),
+            ('ai_sample_interval','AI sample interval (s)','Seconds between AI inference frames'),
+            ('mjpeg_fps_target','Preview target FPS','Live preview frame rate cap'),
+            ('max_concurrent_cameras','Max concurrent cameras','Worker thread limit'),
+            ('detection_retention_days','Detection retention (days)','0 keeps evidence forever'),
+          ] %}
+          <div class="col-md-6 mb-3">
+            <label class="form-label small">{{ label }} <code class="text-secondary">{{ settings.get(key, '') or 'default' }}</code></label>
+            <input class="form-control" name="{{ key }}" value="{{ settings.get(key, '') }}" placeholder="{{ hint }}">
+          </div>
+          {% endfor %}
+        </div>
+        <button class="btn btn-accent"><i class="bi bi-save"></i> Save settings</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel panel-pad small text-secondary">
+      <h6 class="text-body">Notes</h6>
+      <p>Thresholds: typical cosine-similarity values for DINOv2 — same person across different cameras often lands between 0.55 and 0.75; different people usually below 0.45. Tune on your own data.</p>
+      <p>Higher AI sample intervals reduce CPU load. Cameras beyond the concurrency limit are refused with a clear warning.</p>
+      <p>Telegram is configured on the <a href="/admin/telegram">Telegram Alerts</a> page. Secrets never appear in API responses.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Report - Detections{% endblock %}
+{% block topbar %}Report · Detection records ({{ days }} days){% endblock %}
+{% block content %}
+<div class="d-flex gap-2 mb-2 print-hide">
+  <a class="btn btn-sm btn-outline-secondary" href="/reports/detections?days={{ days }}&format=csv"><i class="bi bi-download"></i> CSV</a>
+  <button class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="panel panel-pad"><h6>Daily counts</h6><canvas id="chDaily" height="130"></canvas></div></div>
+  <div class="col-lg-6"><div class="panel panel-pad"><h6>Camera-wise</h6><canvas id="chCam" height="130"></canvas></div></div>
+</div>
+<div class="table-responsive panel mt-3">
+  <table class="table table-sm ft-table mb-0">
+    <thead><tr><th>#</th><th>Time</th><th>Camera</th><th>Location</th><th>Case</th><th>Person</th><th>Similarity</th><th>YOLO</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for d in rows %}
+      <tr><td>{{ d.id }}</td><td>{{ fmt_dt(d.created_at) }}</td><td>{{ d.camera_name }}</td><td>{{ d.location }}</td>
+        <td>{{ d.case_code }}</td><td>{{ d.full_name }}</td>
+        <td>{{ '%.3f'|format(d.similarity_score) }}</td><td>{{ '%.0f%%'|format(d.detection_confidence * 100) }}</td>
+        <td>{{ d.status.replace('_',' ') }}</td></tr>
+      {% else %}<tr><td colspan="9" class="text-center text-secondary py-4">No detections in this period.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  Chart.defaults.color = "#e8eefc";
+  new Chart(document.getElementById("chDaily"), { type: "bar",
+    data: { labels: {{ daily | map(attribute='day') | list | tojson }},
+      datasets: [{ data: {{ daily | map(attribute='n') | list | tojson }}, backgroundColor: "#5b8cff" }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+  new Chart(document.getElementById("chCam"), { type: "bar",
+    data: { labels: {{ per_cam | map(attribute='name') | list | tojson }},
+      datasets: [{ data: {{ per_cam | map(attribute='n') | list | tojson }}, backgroundColor: "#52d27a" }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+});
+</script>
+{% endblock %}

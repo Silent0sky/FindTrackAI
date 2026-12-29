@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Report - Missing Persons{% endblock %}
+{% block topbar %}Report · Missing-person cases{% endblock %}
+{% block content %}
+<div class="d-flex gap-2 mb-2 print-hide">
+  <a class="btn btn-sm btn-outline-secondary" href="/reports/missing-persons?format=csv"><i class="bi bi-download"></i> CSV</a>
+  <button class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+</div>
+<div class="table-responsive panel">
+  <table class="table table-sm ft-table mb-0">
+    <thead><tr><th>Case</th><th>Name</th><th>Age</th><th>Gender</th><th>Status</th><th>Last seen</th><th>Officer</th><th>Photos</th><th>Registered</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr><td>{{ r.case_code }}</td><td>{{ r.full_name }}</td><td>{{ r.age or '' }}</td><td>{{ r.gender or '' }}</td>
+        <td>{{ r.status.replace('_',' ') }}</td><td>{{ r.last_seen_date }} · {{ r.last_seen_location }}</td>
+        <td>{{ r.officer_name or '' }}</td><td>{{ r.images }}</td><td>{{ fmt_dt(r.created_at) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

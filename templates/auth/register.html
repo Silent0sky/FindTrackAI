@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Register - FindTrack AI{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="panel panel-pad">
+      <h5><i class="bi bi-person-plus"></i> Register family account</h5>
+      <p class="text-secondary small">Family accounts can submit missing-person cases and follow their status.</p>
+      <form method="post" action="/register">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row">
+          <div class="col-md-6 mb-3"><label class="form-label small">Full name</label>
+            <input class="form-control" name="full_name" required></div>
+          <div class="col-md-6 mb-3"><label class="form-label small">Username</label>
+            <input class="form-control" name="username" required minlength="3"></div>
+          <div class="col-md-6 mb-3"><label class="form-label small">Email</label>
+            <input class="form-control" type="email" name="email" required></div>
+          <div class="col-md-6 mb-3"><label class="form-label small">Phone</label>
+            <input class="form-control" name="phone"></div>
+          <div class="col-md-6 mb-3"><label class="form-label small">Password (min 8 chars)</label>
+            <input class="form-control" type="password" name="password" required minlength="8"></div>
+          <div class="col-md-6 mb-3"><label class="form-label small">Confirm password</label>
+            <input class="form-control" type="password" name="confirm" required></div>
+        </div>
+        <button class="btn btn-accent"><i class="bi bi-person-plus"></i> Create account</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "public/base_public.html" %}
+{% block title %}Submit a Sighting{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:720px;">
+  <h3>Submit a Sighting</h3>
+  <p class="text-secondary">
+    Report where and when you believe you saw a missing person. Your report enters a review queue —
+    investigators verify every report before any action is taken. No login is needed.
+  </p>
+  <form method="post" enctype="multipart/form-data" class="panel panel-pad">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+      <label class="form-label small">Which person? <span class="text-secondary">(optional)</span></label>
+      <select class="form-select" name="missing_person_id">
+        <option value="">Not sure / general report</option>
+        {% for c in cases %}<option value="{{ c.id }}">{{ c.case_code }} — {{ c.full_name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="row">
+      <div class="col-md-6 mb-3"><label class="form-label small">Location seen *</label>
+        <input class="form-control" name="location" required placeholder="Street, area, city"></div>
+      <div class="col-md-6 mb-3"><label class="form-label small">Date &amp; time (approx.) *</label>
+        <input class="form-control" type="datetime-local" name="seen_at" required></div>
+      <div class="col-12 mb-3"><label class="form-label small">What did you see?</label>
+        <textarea class="form-control" rows="3" name="description" maxlength="2000"
+          placeholder="Clothing, direction of travel, companions, behavior…"></textarea></div>
+      <div class="col-md-6 mb-3"><label class="form-label small">Your name <span class="text-secondary">(optional)</span></label>
+        <input class="form-control" name="reporter_name"></div>
+      <div class="col-md-6 mb-3"><label class="form-label small">Phone / email <span class="text-secondary">(optional)</span></label>
+        <input class="form-control" name="reporter_phone" placeholder="So investigators can contact you"></div>
+      <div class="col-12 mb-3"><label class="form-label small">Photo <span class="text-secondary">(jpg/png, ≤10 MB)</span></label>
+        <input class="form-control" type="file" name="image" accept="image/*"></div>
+      <div class="col-md-8 mb-3"><label class="form-label small">Spam check: what is {{ cap_a }} + {{ cap_b }}?</label>
+        <input class="form-control" name="cap_answer" required autocomplete="off">
+        <input type="hidden" name="cap_token" value="{{ cap_token }}"></div>
+    </div>
+    <button class="btn btn-accent"><i class="bi bi-send"></i> Submit sighting report</button>
+  </form>
+</div>
+{% endblock %}

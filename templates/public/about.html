@@ -1,0 +1,30 @@
+{% extends "public/base_public.html" %}
+{% block title %}About - FindTrack AI{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:820px;">
+  <h3>About the Project</h3>
+  <p>FindTrack AI is an AI-assisted missing-person detection and multi-camera monitoring system.
+  It helps authorized investigators register missing-person cases, monitor approved camera sources
+  (USB webcams, Android phones, RTSP and IP cameras), and receive candidate visual matches for
+  <strong>human verification</strong>.</p>
+  <h5>How it works</h5>
+  <ol>
+    <li>Authorized staff register a missing person with reference photographs.</li>
+    <li>Registered cameras stream into the monitoring dashboard.</li>
+    <li>A YOLO model detects people in sampled frames.</li>
+    <li>A DINOv2 model converts each detected person crop into a visual feature vector.</li>
+    <li>Cosine similarity against approved reference photos produces ranked candidates.</li>
+    <li>Investigators review each candidate and decide — the system never confirms identity on its own.</li>
+    <li>The public can submit sighting reports, which also enter the review queue.</li>
+  </ol>
+  <div class="alert alert-secondary small">
+    <strong>Important:</strong> visual similarity is affected by clothing, lighting, pose, image quality and camera
+    angle. A high similarity score is a lead for investigation — it is not proof of identity, and this system is
+    designed to guarantee a human decision at every step.
+  </div>
+  <h5>Privacy</h5>
+  <p>Only approved cases with family consent appear publicly. Family contact details are never published.
+  Cameras may only be connected by authorized users of this system; covert monitoring of people or places
+  without authorization is prohibited.</p>
+</div>
+{% endblock %}

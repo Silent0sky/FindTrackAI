@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Verification History{% endblock %}
+{% block topbar %}Verification History{% endblock %}
+{% block content %}
+<div class="table-responsive panel">
+  <table class="table table-hover ft-table mb-0">
+    <thead><tr><th>Time</th><th>Target</th><th>Decision</th><th>Previous</th><th>By</th><th>Remarks</th></tr></thead>
+    <tbody>
+      {% for v in rows %}
+      <tr>
+        <td class="text-secondary">{{ fmt_dt(v.created_at) }}</td>
+        <td>{{ v.target_type }} #{{ v.target_id }}</td>
+        <td><span class="status-pill st-{{ v.decision }}">{{ v.decision.replace('_',' ') }}</span></td>
+        <td>{{ v.previous_status.replace('_',' ') or '—' }}</td>
+        <td>{{ v.by_name or 'system' }}</td>
+        <td class="small">{{ v.remarks or '—' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6"><div class="empty-state"><i class="bi bi-clock-history"></i>No verification decisions recorded yet.</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

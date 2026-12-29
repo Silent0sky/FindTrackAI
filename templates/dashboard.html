@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - FindTrack AI{% endblock %}
+{% block topbar %}Dashboard{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  {% for label, icon, bg, val, href in [
+    ('Total Missing Persons','bi-person-vcard','bg-blue',cards.total_missing,'/missing-persons/'),
+    ('Active Cases','bi-folder2-open','bg-purple',cards.active_cases,'/missing-persons/?status=active'),
+    ('Approved Cases','bi-check2-circle','bg-green',cards.approved_cases,'/missing-persons/?status=approved'),
+    ('Total Cameras','bi-camera-video','bg-blue',cards.total_cameras,'/cameras/'),
+    ('Online Cameras','bi-wifi','bg-green',cards.online_cameras,'/monitoring/'),
+    ('Offline Cameras','bi-wifi-off','bg-red',cards.offline_cameras,'/cameras/'),
+    ('Total Detections','bi-robot','bg-purple',cards.total_detections,'/detections/'),
+    ('Pending Verification','bi-hourglass-split','bg-orange',cards.pending_verification,'/verification/?status=new_candidate'),
+    ('Verified Matches','bi-patch-check','bg-green',cards.verified_matches,'/verification/?status=verified'),
+    ('Public Sightings','bi-eye','bg-blue',cards.public_sightings,'/sightings/'),
+  ] %}
+  <div class="col-6 col-md-4 col-xl-3">
+    <div class="panel panel-pad stat-card h-100">
+      <a class="stat-icon {{ bg }} text-decoration-none" href="{{ href }}"
+         title="Open {{ label }}" aria-label="Open {{ label }}">
+        <i class="bi {{ icon }}"></i>
+      </a>
+      <div><div class="stat-value">{{ val }}</div><div class="stat-label">{{ label }}</div></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if ai.yolo_state != 'loaded' or ai.dino_state != 'loaded' %}
+<div class="alert alert-warning d-flex align-items-center gap-2">
+  <i class="bi bi-exclamation-triangle"></i>
+  <div>
+    AI models are not fully loaded —
+    YOLO: <strong>{{ ai.yolo_state }}</strong>, DINOv2: <strong>{{ ai.dino_state }}</strong>,
+    device: <strong>{{ ai.device }}</strong>.
+    {% if ai.yolo_detail %}<div class="small">{{ ai.yolo_detail }}</div>{% endif %}
+    {% if ai.dino_detail %}<div class="small">{{ ai.dino_detail }}</div>{% endif %}
+  </div>
+</div>
+{% elif ai.reference_embeddings == 0 %}
+<div class="alert alert-info d-flex align-items-center justify-content-between gap-3 ai-ready-alert"
+     role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#aiModelModal"
+     aria-label="Open AI model controls">
+  <div>
+    <i class="bi bi-check-circle me-1"></i>
+    <strong>AI models ready</strong> — YOLO and DINOv2 are loaded on CPU.
+    Register and approve a missing person with a reference photo to enable matching.
+  </div>
+  <a class="btn btn-sm btn-accent flex-shrink-0" href="/missing-persons/new">
+    <i class="bi bi-plus-lg"></i> Register case
+  </a>
+</div>
+{% endif %}
+
+<div class="modal fade" id="aiModelModal" tabindex="-1" aria-labelledby="aiModelModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="aiModelModalLabel">
+          <i class="bi bi-cpu me-1"></i> AI model controls
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-secondary small mb-3">
+          Turn individual models on or off. Changes apply immediately to camera and image processing.
+        </p>
+        {% for model, name, description in [
+          ('yolo','YOLO','Person detection'),
+          ('dino','DINOv2','Visual feature matching')
+        ] %}
+        <div class="d-flex align-items-center justify-content-between gap-3 border-bottom border-secondary-subtle py-3">
+          <div>
+            <div class="fw-semibold">{{ name }}</div>
+            <div class="small text-secondary">{{ description }}</div>
+            <div class="small mt-1">
+              Status:
+              <strong data-model-state="{{ model }}">{{ ai[model ~ '_state'] }}</strong>
+            </div>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" role="switch"
+                   id="ai{{ model }}Switch" data-ai-model="{{ model }}"
+                   {% if ai[model ~ '_enabled'] %}checked{% endif %}
+                   {% if current_user()['role'] != 'super_admin' %}disabled{% endif %}
+                   aria-label="Turn {{ name }} on or off">
+          </div>
+        </div>
+        {% endfor %}
+        <div id="aiModelFeedback" class="small mt-3" aria-live="polite"></div>
+        {% if current_user()['role'] != 'super_admin' %}
+        <div class="small text-secondary mt-3">
+          Only a super admin can change model availability.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="panel panel-pad"><h6>Daily detections (14 days)</h6><canvas id="chDaily" height="120"></canvas></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel panel-pad"><h6>Camera-wise detections</h6><canvas id="chCam" height="120"></canvas></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel panel-pad"><h6>Case status distribution</h6><canvas id="chStatus" height="120"></canvas></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel panel-pad"><h6>Monthly sightings</h6><canvas id="chMonthly" height="120"></canvas></div>
+  </div>
+</div>
+
+<div class="row g-3 mt-0 mt-lg-3">
+  <div class="col-lg-3 col-md-6">
+    <div class="panel panel-pad">
+      <h6><i class="bi bi-person-vcard"></i> New cases</h6>
+      {% for c in recent_cases %}
+      <a class="d-block small text-decoration-none py-1 border-bottom border-secondary-subtle" href="/missing-persons/{{ c.id }}">
+        <span class="status-pill st-{{ c.status }}">{{ c.case_code }}</span> {{ c.full_name }}
+      </a>
+      {% else %}<div class="empty-state"><i class="bi bi-inbox"></i>No cases yet</div>{% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-3 col-md-6">
+    <div class="panel panel-pad">
+      <h6><i class="bi bi-robot"></i> Latest AI candidates</h6>
+      {% for d in recent_candidates %}
+      <a class="d-block small text-decoration-none py-1 border-bottom border-secondary-subtle" href="/verification?status=all">
+        {{ d.case_code }} · sim {{ '%.2f'|format(d.similarity_score) }}
+        <span class="status-pill st-{{ d.status }}">{{ d.status.replace('_',' ') }}</span>
+      </a>
+      {% else %}<div class="empty-state"><i class="bi bi-inbox"></i>No candidates yet</div>{% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-3 col-md-6">
+    <div class="panel panel-pad">
+      <h6><i class="bi bi-eye"></i> New sightings</h6>
+      {% for s in recent_sightings %}
+      <a class="d-block small text-decoration-none py-1 border-bottom border-secondary-subtle" href="/sightings/{{ s.id }}">
+        {{ s.ticket_code }} · {{ s.location[:28] }}
+        <span class="status-pill st-{{ s.status }}">{{ s.status.replace('_',' ') }}</span>
+      </a>
+      {% else %}<div class="empty-state"><i class="bi bi-inbox"></i>No sightings yet</div>{% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-3 col-md-6">
+    <div class="panel panel-pad">
+      <h6><i class="bi bi-camera-video"></i> Camera events</h6>
+      {% for e in recent_events %}
+      <div class="small py-1 border-bottom border-secondary-subtle">
+        <strong>{{ e.camera_name }}</strong> — {{ e.event_type }}
+        <span class="text-secondary">{{ fmt_dt(e.created_at) }}</span>
+      </div>
+      {% else %}<div class="empty-state"><i class="bi bi-inbox"></i>No events yet</div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const css = getComputedStyle(document.documentElement);
+  const textColor = css.getPropertyValue("--ft-text") || "#e8eefc";
+  const accent = "#5b8cff";
+  Chart.defaults.color = textColor;
+  Chart.defaults.borderColor = "rgba(120,150,200,.15)";
+  const daily = {{ daily | tojson }}, perCam = {{ per_cam | tojson }},
+        statusDist = {{ status_dist | tojson }}, monthly = {{ monthly | tojson }};
+  const grid = { grid: { drawBorder: false } };
+  new Chart(document.getElementById("chDaily"), { type: "line",
+    data: { labels: daily.map(d => d.day.slice(5)),
+      datasets: [{ label: "detections", data: daily.map(d => d.n), borderColor: accent,
+        backgroundColor: "rgba(91,140,255,.15)", fill: true, tension: .35 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+  new Chart(document.getElementById("chCam"), { type: "bar",
+    data: { labels: perCam.map(c => c.name), datasets: [{ data: perCam.map(c => c.n), backgroundColor: accent }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+  const palette = ["#5b8cff","#52d27a","#fbbf24","#ff7a70","#b39bff","#9aaac5","#6f9dff"];
+  new Chart(document.getElementById("chStatus"), { type: "doughnut",
+    data: { labels: statusDist.map(s => s.status.replace("_"," ")),
+      datasets: [{ data: statusDist.map(s => s.n), backgroundColor: palette }] },
+    options: { plugins: { legend: { position: "bottom" } }, cutout: "62%" } });
+  new Chart(document.getElementById("chMonthly"), { type: "bar",
+    data: { labels: monthly.map(m => m.month),
+      datasets: [{ data: monthly.map(m => m.n), backgroundColor: "#52d27a" }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+
+  const feedback = document.getElementById("aiModelFeedback");
+  document.querySelectorAll("[data-ai-model]").forEach(toggle => {
+    toggle.addEventListener("change", async () => {
+      const model = toggle.dataset.aiModel;
+      const wanted = toggle.checked;
+      toggle.disabled = true;
+      feedback.className = "small mt-3 text-secondary";
+      feedback.textContent = `Updating ${model.toUpperCase()}...`;
+      try {
+        const response = await ftFetch(`/dashboard/api/models/${model}`, {
+          method: "POST",
+          json: { enabled: wanted }
+        });
+        const status = await response.json();
+        if (!response.ok) throw new Error(status.error || "Model update failed");
+
+        const state = status[`${model}_state`];
+        const enabled = status[`${model}_enabled`];
+        toggle.checked = enabled;
+        document.querySelector(`[data-model-state="${model}"]`).textContent = state;
+        feedback.className = "small mt-3 text-success";
+        feedback.textContent = `${model.toUpperCase()} ${enabled ? "enabled" : "disabled"}.`;
+
+        const badge = document.getElementById("aiBadge");
+        const ready = status.yolo_state === "loaded" && status.dino_state === "loaded";
+        badge.classList.toggle("ok", ready);
+        badge.classList.toggle("bad", !ready);
+        badge.title = `YOLO: ${status.yolo_state} | DINOv2: ${status.dino_state} | device: ${status.device}`;
+        badge.innerHTML = `<i class="bi bi-cpu"></i> AI ${ready ? "READY" : "LIMITED"}`;
+      } catch (err) {
+        toggle.checked = !wanted;
+        feedback.className = "small mt-3 text-danger";
+        feedback.textContent = err.message || "Model update failed.";
+      } finally {
+        toggle.disabled = false;
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

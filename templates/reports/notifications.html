@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Report - Notifications{% endblock %}
+{% block topbar %}Report · Telegram notification history{% endblock %}
+{% block content %}
+<div class="d-flex gap-2 mb-2 print-hide">
+  <a class="btn btn-sm btn-outline-secondary" href="/reports/notifications?format=csv"><i class="bi bi-download"></i> CSV</a>
+  <button class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+</div>
+<div class="table-responsive panel">
+  <table class="table table-sm ft-table mb-0">
+    <thead><tr><th>Time</th><th>Chat</th><th>Status</th><th>Message</th><th>Error</th></tr></thead>
+    <tbody>
+      {% for n in rows %}
+      <tr><td>{{ fmt_dt(n.created_at) }}</td><td><code>{{ n.target_chat_id }}</code></td>
+        <td><span class="badge {{ 'bg-success' if n.status=='sent' else 'bg-danger' if n.status=='failed' else 'bg-secondary' }}">{{ n.status }}</span></td>
+        <td class="small">{{ n.message_text[:120] }}</td><td class="small text-danger">{{ n.error_text }}</td></tr>
+      {% else %}
+      <tr><td colspan="5"><div class="empty-state"><i class="bi bi-telegram"></i>No notifications sent yet. Configure the bot in Telegram Alerts.</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

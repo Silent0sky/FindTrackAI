@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Report - Verification{% endblock %}
+{% block topbar %}Report · Verification history{% endblock %}
+{% block content %}
+<div class="d-flex gap-2 mb-2 print-hide">
+  <a class="btn btn-sm btn-outline-secondary" href="/reports/verification?format=csv"><i class="bi bi-download"></i> CSV</a>
+  <button class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+</div>
+<div class="table-responsive panel">
+  <table class="table table-sm ft-table mb-0">
+    <thead><tr><th>Time</th><th>Target</th><th>Decision</th><th>Previous</th><th>Decided by</th><th>Remarks</th></tr></thead>
+    <tbody>
+      {% for v in rows %}
+      <tr><td>{{ fmt_dt(v.created_at) }}</td><td>{{ v.target_type }} #{{ v.target_id }}</td>
+        <td>{{ v.decision.replace('_',' ') }}</td><td>{{ v.previous_status.replace('_',' ') or '' }}</td>
+        <td>{{ v.by_name or '' }}</td><td class="small">{{ v.remarks }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

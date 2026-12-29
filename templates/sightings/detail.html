@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Sighting {{ row.ticket_code }}{% endblock %}
+{% block topbar %}Sighting {{ row.ticket_code }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="panel panel-pad">
+      <h6>Reported sighting <span class="status-pill st-{{ row.status }}">{{ status_labels.get(row.status, row.status) }}</span></h6>
+      <table class="table table-sm ft-table">
+        <tr><th>Ticket</th><td><code>{{ row.ticket_code }}</code></td></tr>
+        <tr><th>Linked case</th><td>{{ row.case_code or 'not linked' }} {{ row.full_name or '' }}</td></tr>
+        <tr><th>Location</th><td>{{ row.location }}</td></tr>
+        <tr><th>When</th><td>{{ fmt_dt(row.seen_at) }}</td></tr>
+        <tr><th>Reporter</th><td>{{ row.reporter_name or 'anonymous' }} {{ row.reporter_phone }} {{ row.reporter_email }}</td></tr>
+        <tr><th>Submitted</th><td>{{ fmt_dt(row.created_at) }} · IP {{ row.ip_address }}</td></tr>
+        <tr><th>Description</th><td>{{ row.description or '—' }}</td></tr>
+        {% if row.reviewed_by %}<tr><th>Reviewer</th><td>{{ row.reviewer_name }} — {{ row.review_remarks or '' }}</td></tr>{% endif %}
+      </table>
+      {% if can_review %}
+      <form method="post" action="/sightings/{{ row.id }}/review" class="mt-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-2">
+          <div class="col-md-6"><label class="form-label small">Link to case</label>
+            <select class="form-select" name="missing_person_id">
+              <option value="">— keep / none —</option>
+              {% for c in cases %}<option value="{{ c.id }}" {{ 'selected' if row.missing_person_id == c.id }}>{{ c.case_code }} · {{ c.full_name }}</option>{% endfor %}
+            </select></div>
+          <div class="col-md-6"><label class="form-label small">Remarks</label>
+            <input class="form-control" name="remarks" value="{{ row.review_remarks }}"></div>
+        </div>
+        <div class="d-flex gap-2 mt-2">
+          {% if row.status == 'new' %}<button name="action" value="start" class="btn btn-outline-secondary"><i class="bi bi-eye"></i> Start review</button>{% endif %}
+          <button name="action" value="verify" class="btn btn-success"><i class="bi bi-check2-circle"></i> Verify</button>
+          <button name="action" value="reject" class="btn btn-outline-danger"><i class="bi bi-x-circle"></i> Reject</button>
+        </div>
+      </form>
+      {% endif %}
+    </div>
+    <div class="panel panel-pad mt-3">
+      <h6>Verification history</h6>
+      {% for h in history %}
+      <div class="small py-1 border-bottom border-secondary-subtle">
+        <span class="status-pill st-{{ h.decision }}">{{ h.decision.replace('_',' ') }}</span>
+        {{ h.by_name or 'system' }} · {{ fmt_dt(h.created_at) }}
+        {% if h.remarks %}<div class="text-secondary">{{ h.remarks }}</div>{% endif %}
+      </div>
+      {% else %}<div class="empty-state"><i class="bi bi-clock-history"></i>No decisions recorded.</div>{% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel panel-pad">
+      <h6>Evidence photo</h6>
+      {% if row.image_path %}
+      <img class="thumb-lg" style="max-height:340px" src="/media/{{ row.image_path }}">
+      {% else %}<div class="empty-state"><i class="bi bi-image"></i>No image uploaded.</div>{% endif %}
+    </div>
+    {% if sim %}
+    <div class="panel panel-pad mt-3">
+      <h6><i class="bi bi-robot"></i> Visual similarity triage</h6>
+      <p class="small text-secondary">Automatic DINOv2 comparison of the uploaded photo against approved reference images.
+      Scores are <strong>visual similarity only — never identity.</strong></p>
+      {% for s in sim %}
+      <div class="d-flex align-items-center gap-2 py-1 border-bottom border-secondary-subtle">
+        <strong>{{ '%.3f'|format(s.similarity) }}</strong>
+        <span class="small flex-grow-1">{{ s.person.case_code if s.person else '?' }} · {{ s.person.full_name if s.person else 'unknown' }}</span>
+        {% if can_review and s.person %}
+        <form method="post" action="/sightings/{{ row.id }}/review">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="missing_person_id" value="{{ s.missing_person_id }}">
+          <button name="action" value="start" class="btn btn-sm btn-outline-secondary py-0">Review this case</button>
+        </form>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

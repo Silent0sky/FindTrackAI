@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit camera' if row.id else 'Add camera' }}{% endblock %}
+{% block topbar %}{{ 'Edit camera' if row.id else 'Add camera' }}{% endblock %}
+{% block content %}
+<style>
+.camera-form-shell { max-width: 1120px; }
+.source-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .65rem; }
+.source-option { position: relative; grid-column: span 2; }
+.source-option:nth-child(4),
+.source-option:nth-child(5) { grid-column: span 3; }
+.source-option input { position: absolute; opacity: 0; pointer-events: none; }
+.source-card { height: 100%; min-height: 112px; border: 1px solid var(--ft-border); border-radius: 12px;
+  background: rgba(10,20,40,.18); padding: .85rem; cursor: pointer; transition: .15s ease; }
+.source-card i { display: block; font-size: 1.25rem; color: var(--ft-accent-2); margin-bottom: .45rem; }
+.source-card strong { display: block; font-size: .86rem; }
+.source-card small { color: var(--ft-muted); display: block; margin-top: .25rem; line-height: 1.25; }
+.source-option input:checked + .source-card { border-color: var(--ft-accent); background: rgba(47,111,237,.12);
+  box-shadow: 0 0 0 1px rgba(47,111,237,.18); }
+.config-section { border-top: 1px solid var(--ft-border); padding-top: 1rem; margin-top: 1rem; }
+.setup-summary { position: sticky; top: 76px; }
+@media (max-width: 575px) {
+  .source-grid { grid-template-columns: 1fr; }
+  .source-option,
+  .source-option:nth-child(4),
+  .source-option:nth-child(5) { grid-column: 1; }
+  .source-card { min-height: 82px; }
+}
+</style>
+<div class="camera-form-shell">
+  <form method="post" autocomplete="off"
+        data-new-camera="{{ 'true' if not row.id else 'false' }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row g-3">
+      <div class="col-lg-8">
+        <div class="panel panel-pad">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div>
+              <h6 class="mb-1">1. Choose camera source</h6>
+              <div class="text-secondary small">Select the closest match for this device.</div>
+            </div>
+            <span class="status-pill st-under_investigation">{{ 'Editing' if row.id else 'New camera' }}</span>
+          </div>
+          <div class="source-grid">
+            {% set sources = [
+              ('usb','bi-camera-video','USB / Laptop','Built-in or USB webcam'),
+              ('browser','bi-phone','Android browser','Phone camera over Wi-Fi'),
+              ('rtsp','bi-broadcast','Android RTSP','Streaming app URL'),
+              ('ip','bi-router','IP camera','RTSP or network stream'),
+              ('onvif','bi-diagram-3','ONVIF','Auto-discover LAN camera')
+            ] %}
+            {% for value, icon, label, hint in sources %}
+            <label class="source-option">
+              <input type="radio" name="camera_type" value="{{ value }}" {{ 'checked' if row.camera_type == value else 'checked' if not row.id and value == 'usb' }}>
+              <span class="source-card"><i class="bi {{ icon }}"></i><strong>{{ label }}</strong><small>{{ hint }}</small></span>
+            </label>
+            {% endfor %}
+          </div>
+
+          <div class="config-section">
+            <h6 class="mb-3">2. Camera details</h6>
+            <div class="row">
+              <div class="col-md-7 mb-3">
+                <label class="form-label small">Camera name *</label>
+                <input class="form-control" name="name" value="{{ row.name }}" required placeholder="e.g. Main Entrance">
+              </div>
+              <div class="col-md-5 mb-3">
+                <label class="form-label small">Location</label>
+                <input class="form-control" name="location" value="{{ row.location }}" placeholder="e.g. Reception">
+              </div>
+              <div class="col-md-4 mb-3 usb-field">
+                <label class="form-label small">USB device index</label>
+                <input class="form-control" type="number" min="0" max="8" name="device_index" value="{{ row.device_index if row.device_index is not none else 0 }}">
+              </div>
+            </div>
+
+            <div class="stream-field">
+              <div class="row">
+                <div class="col-md-12 mb-3 rtsp-only">
+                  <label class="form-label small">RTSP URL</label>
+                  <input class="form-control" name="rtsp_url" value="{{ row.rtsp_url }}" placeholder="rtsp://192.168.1.20:554/live/ch0">
+                  <div class="small text-secondary mt-1">For RTSP cameras, this may be the simplest option.</div>
+                </div>
+                <div class="col-md-5 mb-3 ip-only">
+                  <label class="form-label small">IP address</label>
+                  <input class="form-control" name="ip_address" value="{{ row.ip_address }}" placeholder="192.168.1.20">
+                </div>
+                <div class="col-md-2 mb-3 ip-only">
+                  <label class="form-label small">Port</label>
+                  <input class="form-control" type="number" name="port" value="{{ row.port or 554 }}">
+                </div>
+                <div class="col-md-5 mb-3 ip-only">
+                  <label class="form-label small">Stream path</label>
+                  <input class="form-control" name="stream_path" value="{{ row.stream_path }}" placeholder="live/ch0">
+                </div>
+                <div class="col-md-6 mb-3 ip-only">
+                  <label class="form-label small">Username</label>
+                  <input class="form-control" name="username" value="{{ row.username }}" autocomplete="off">
+                </div>
+                <div class="col-md-6 mb-3 ip-only">
+                  <label class="form-label small">Password</label>
+                  <input class="form-control" type="password" name="password" autocomplete="new-password" placeholder="{{ 'stored' if row.id else '' }}">
+                </div>
+              </div>
+            </div>
+            <div class="browser-note alert alert-info small" hidden>
+              <div class="mb-2"><strong>Android phone setup</strong></div>
+              <label class="form-label small">Device label</label>
+              <input class="form-control mb-2" name="device_label" placeholder="e.g. Phone 1 - Main Entrance">
+              <div>A token will be created automatically when you add this camera.</div>
+            </div>
+            {% if generated_token is defined %}
+            <div class="alert alert-success mt-3" id="generatedSession">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div class="min-w-0">
+                  <strong>Android camera ready</strong>
+                  <div class="small mt-2">Open this URL on the phone:</div>
+                  <code class="small text-break">{{ mobile_url }}</code>
+                  <div class="small mt-2">Device token</div>
+                  <code class="small text-break">{{ generated_token }}</code>
+                  <div class="small text-secondary mt-2">Expires {{ expires }}</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="copyGeneratedToken"
+                        data-token="{{ generated_token }}" title="Copy token">
+                  <i class="bi bi-copy"></i>
+                </button>
+              </div>
+            </div>
+            {% endif %}
+
+            <div class="d-flex flex-wrap gap-3 pt-2">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" name="ai_enabled" id="aiSw" {{ 'checked' if row.ai_enabled or not row.id }}>
+                <label class="form-check-label small" for="aiSw">Enable AI detection</label>
+              </div>
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" name="is_enabled" id="enSw" {{ 'checked' if row.is_enabled or not row.id }}>
+                <label class="form-check-label small" for="enSw">Enable camera</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="panel panel-pad setup-summary">
+          <h6 class="mb-3">3. Finish setup</h6>
+          <div id="setupHint" class="small text-secondary mb-3"></div>
+          {% if not row.id %}
+          <label class="d-flex align-items-center gap-2 mb-3 small">
+            <input type="checkbox" name="start_now" checked>
+            Start camera after saving
+          </label>
+          {% endif %}
+          <button class="btn btn-accent w-100 mb-2"><i class="bi bi-save"></i> {{ 'Save camera' if row.id else 'Add camera' }}</button>
+          <button class="btn btn-outline-secondary w-100 mb-2" type="button" id="btnTest"><i class="bi bi-plug"></i> Test connection</button>
+          <a class="btn btn-outline-secondary w-100" href="/cameras/">Cancel</a>
+          <div id="testResult" class="small mt-3"></div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const sourceInputs = document.querySelectorAll('input[name="camera_type"]');
+const hints = {
+  usb: "Index 0 usually represents the laptop webcam. Close other apps using the camera.",
+  browser: "Use HTTPS on the phone. A device token links the phone to this camera.",
+  rtsp: "Enter the RTSP URL shown by the Android streaming app.",
+  ip: "Enter the camera IP, port, stream path, and credentials if required.",
+  onvif: "ONVIF discovery requires LAN multicast. Manual IP setup works when discovery is blocked."
+};
+function syncFields() {
+  const checked = document.querySelector('input[name="camera_type"]:checked');
+  const t = checked ? checked.value : "usb";
+  document.querySelectorAll(".stream-field").forEach(el => el.style.display = ["rtsp","ip","onvif"].includes(t) ? "" : "none");
+  document.querySelectorAll(".usb-field").forEach(el => el.style.display = t === "usb" ? "" : "none");
+  document.querySelectorAll(".rtsp-only").forEach(el => el.style.display = ["rtsp","ip","onvif"].includes(t) ? "" : "none");
+  document.querySelectorAll(".ip-only").forEach(el => el.style.display = ["ip","onvif"].includes(t) ? "" : "none");
+  document.querySelector(".browser-note").hidden = t !== "browser";
+  document.getElementById("setupHint").textContent = hints[t];
+}
+const cameraForm = document.querySelector(".camera-form-shell form");
+window.addEventListener("pageshow", () => {
+  if (cameraForm && cameraForm.dataset.newCamera === "true") {
+    sourceInputs.forEach(input => input.checked = input.value === "usb");
+  }
+  syncFields();
+  window.scrollTo(0, 0);
+});
+sourceInputs.forEach(input => input.addEventListener("change", syncFields));
+syncFields();
+const copyGeneratedToken = document.getElementById("copyGeneratedToken");
+if (copyGeneratedToken) {
+  copyGeneratedToken.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(copyGeneratedToken.dataset.token);
+    copyGeneratedToken.innerHTML = '<i class="bi bi-check"></i>';
+  });
+}
+document.getElementById("btnTest").addEventListener("click", () => {
+  const f = sourceInputs[0].closest("form");
+  const data = Object.fromEntries(new FormData(f).entries());
+  data.camera_type = document.querySelector('input[name="camera_type"]:checked').value;
+  delete data.csrf_token;
+  document.getElementById("testResult").textContent = "Testing…";
+  fetch("/cameras/api/test", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data) }).then(r => r.json()).then(res => {
+    document.getElementById("testResult").innerHTML =
+      `<span class="${res.ok ? 'text-success' : 'text-danger'}">${res.message}</span> <span class="text-secondary">(${res.latency_ms} ms)</span>`;
+  });
+});
+</script>
+{% endblock %}

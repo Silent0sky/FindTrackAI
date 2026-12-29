@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Live Monitoring{% endblock %}
+{% block topbar %}Live Monitoring{% endblock %}
+{% block content %}
+<div class="panel panel-pad mb-3">
+  <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
+    <div class="grid-toolbar" role="group" aria-label="Layout">
+      <span class="text-secondary small me-1">Layout:</span>
+      <button class="btn btn-sm btn-outline-secondary active" data-layout="auto">Auto</button>
+      <button class="btn btn-sm btn-outline-secondary" data-layout="1">1×</button>
+      <button class="btn btn-sm btn-outline-secondary" data-layout="4">2×2</button>
+      <button class="btn btn-sm btn-outline-secondary" data-layout="9">3×3</button>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+      <span class="text-secondary small" id="aiPill">AI: …</span>
+      <button class="btn btn-sm btn-outline-secondary" id="btnStartAll"><i class="bi bi-play-fill"></i> Start all</button>
+      <button class="btn btn-sm btn-outline-secondary" id="btnStopAll"><i class="bi bi-stop-fill"></i> Stop all</button>
+    </div>
+  </div>
+</div>
+<div id="camGrid" class="cam-grid g-auto"></div>
+<div id="emptyCams" class="panel empty-state" hidden>
+  <i class="bi bi-camera-video-off"></i>No enabled cameras. <a href="/cameras/">Add a camera</a> first.
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+window.FT_CAMS = {{ cams | map(attribute='id') | list | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/monitoring.js') }}"></script>
+{% endblock %}

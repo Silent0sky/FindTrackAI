@@ -1,0 +1,42 @@
+{% extends "public/base_public.html" %}
+{% block title %}FindTrack AI - Public Portal{% endblock %}
+{% block content %}
+<section class="public-hero">
+  <div class="container">
+    <h1 class="display-5 fw-bold">Helping find missing people,<br>one camera at a time.</h1>
+    <p class="lead" style="max-width:640px;color:#c8d6ee;">
+      Authorized investigators monitor registered cameras with AI person detection.
+      Suspected matches are always reviewed by a human before any action. Browse the public
+      directory below or report a sighting if you recognize someone.
+    </p>
+    <div class="d-flex gap-2 mt-3">
+      <a class="btn btn-light btn-lg" href="/missing"><i class="bi bi-person-lines-fill"></i> Browse cases</a>
+      <a class="btn btn-outline-light btn-lg" href="/sighting"><i class="bi bi-eye"></i> Report a sighting</a>
+    </div>
+  </div>
+</section>
+<section class="container py-5">
+  <h4 class="mb-3">Recent approved cases</h4>
+  <div class="row g-3">
+    {% for c in cases %}
+    <div class="col-6 col-md-4 col-lg-3">
+      <a class="text-decoration-none" href="/missing/{{ c.case_code }}">
+        <div class="panel public-card h-100 overflow-hidden">
+          {% if c.primary_image %}
+          <img class="missing-portrait" src="/media/{{ c.primary_image }}" alt="{{ c.full_name }}">
+          {% else %}<div class="missing-portrait d-grid" style="place-items:center;"><i class="bi bi-person" style="font-size:3rem;color:#8fa3c8;"></i></div>{% endif %}
+          <div class="p-2">
+            <strong>{{ c.full_name }}</strong>
+            <div class="small text-secondary">{{ c.age or 'age unknown' }} · {{ c.gender or '' }}</div>
+            <div class="small text-secondary"><i class="bi bi-geo-alt"></i> {{ c.last_seen_location }}</div>
+            <span class="status-pill st-{{ c.status }}">{{ c.status.replace('_',' ') }}</span>
+          </div>
+        </div>
+      </a>
+    </div>
+    {% else %}
+    <div class="col-12"><div class="panel empty-state"><i class="bi bi-people"></i>No approved public cases at the moment.</div></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

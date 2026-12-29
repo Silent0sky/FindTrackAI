@@ -1,0 +1,14 @@
+{% extends "public/base_public.html" %}
+{% block title %}Thank You{% endblock %}
+{% block content %}
+<div class="container py-5 text-center" style="max-width:560px;">
+  <div class="panel panel-pad">
+    <i class="bi bi-check2-circle" style="font-size:2.6rem;color:#52d27a;"></i>
+    <h4 class="mt-2">Sighting report received</h4>
+    <p class="text-secondary">Ticket: <code>{{ ticket }}</code></p>
+    <p class="small text-secondary">Your report has entered the review queue. Authorized investigators
+    will examine the details — no action is taken automatically, and no unverified information is published.</p>
+    <a class="btn btn-accent" href="/">Back to home</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Missing Persons{% endblock %}
+{% block topbar %}Missing Persons{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+  <form class="d-flex gap-2 flex-wrap" method="get">
+    <input class="form-control" style="max-width:230px" placeholder="Search name / case ID / location" name="q" value="{{ q }}">
+    <select class="form-select" style="max-width:190px" name="status">
+      <option value="">All statuses</option>
+      {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if status_sel == s }}>{{ status_labels[s] }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-accent"><i class="bi bi-search"></i></button>
+  </form>
+  {% if current_user()['role'] in ('super_admin','investigator','family') %}
+  <a class="btn btn-accent" href="/missing-persons/new"><i class="bi bi-plus-lg"></i> Register Case</a>
+  {% endif %}
+</div>
+
+<div class="table-responsive panel">
+  <table class="table table-hover ft-table mb-0">
+    <thead><tr><th>Photo</th><th>Case</th><th>Name</th><th>Age</th><th>Gender</th><th>Last seen</th><th>Status</th><th>Images</th><th></th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>
+          {% if r.primary_image %}
+          <img class="person-thumb" src="/media/{{ r.primary_image }}" alt="">
+          {% else %}<div class="person-thumb d-grid" style="place-items:center;background:var(--ft-navy);"><i class="bi bi-person"></i></div>{% endif %}
+        </td>
+        <td><code>{{ r.case_code }}</code></td>
+        <td><strong>{{ r.full_name }}</strong></td>
+        <td>{{ r.age or '—' }}</td>
+        <td>{{ r.gender or '—' }}</td>
+        <td>{{ r.last_seen_location }}<div class="text-secondary small">{{ fmt_dt(r.last_seen_date) }}</div></td>
+        <td><span class="status-pill st-{{ r.status }}">{{ status_labels.get(r.status, r.status) }}</span></td>
+        <td>{{ r.image_count }}</td>
+        <td><a class="btn btn-sm btn-outline-secondary" href="/missing-persons/{{ r.id }}"><i class="bi bi-folder2-open"></i> Open</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9"><div class="empty-state"><i class="bi bi-inbox"></i>No missing-person cases found. Register the first case to begin.</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

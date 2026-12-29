@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Verification Queue{% endblock %}
+{% block topbar %}Candidate Verification{% endblock %}
+{% block content %}
+<div class="alert alert-info small">
+  <i class="bi bi-shield-exclamation"></i>
+  AI similarity is <strong>not</strong> identity. Verify candidates against other evidence before any conclusion.
+  Every decision is recorded in the audit trail.
+</div>
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+  <div class="d-flex gap-2">
+    <span class="status-pill st-new_candidate">New: {{ counts.get('new_candidate', 0) }}</span>
+    <span class="status-pill st-under_review">Review: {{ counts.get('under_review', 0) }}</span>
+    <span class="status-pill st-verified">Verified: {{ counts.get('verified', 0) }}</span>
+    <span class="status-pill st-rejected">Rejected: {{ counts.get('rejected', 0) }}</span>
+    <span class="status-pill st-escalated">Escalated: {{ counts.get('escalated', 0) }}</span>
+  </div>
+  <form method="get" class="d-flex gap-2 ms-auto">
+    <select class="form-select" style="max-width:200px" name="status">
+      {% for s, l in [('new_candidate','New Candidate'),('under_review','Under Review'),('verified','Verified'),('rejected','Rejected'),('escalated','Escalated'),('all','All')] %}
+      <option value="{{ s }}" {{ 'selected' if status_sel == s }}>{{ l }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-outline-secondary btn-sm">Filter</button>
+  </form>
+</div>
+
+<div class="row g-3">
+  {% for d in rows %}
+  <div class="col-md-6 col-xl-4">
+    <div class="panel panel-pad h-100">
+      <div class="d-flex gap-3">
+        {% if d.crop_path %}<img class="person-thumb" style="width:110px;height:110px" src="/media/{{ d.crop_path }}">{% endif %}
+        <div class="small flex-grow-1">
+          <strong>{{ d.full_name }}</strong> <code class="small">{{ d.case_code }}</code>
+          <div class="text-secondary">{{ d.camera_name }} · {{ d.camera_location }}</div>
+          <div class="text-secondary">{{ fmt_dt(d.created_at) }}</div>
+          <div class="mt-1">
+            <span class="badge bg-secondary">YOLO {{ '%.0f%%'|format(d.detection_confidence * 100) }}</span>
+            <span class="badge bg-warning text-dark">similarity {{ '%.3f'|format(d.similarity_score) }}</span>
+          </div>
+          <div class="mt-1"><span class="status-pill st-{{ d.status }}">{{ det_labels.get(d.status, d.status) }}</span>
+            {% if d.reviewer_name %}<span class="text-secondary">by {{ d.reviewer_name }}</span>{% endif %}</div>
+        </div>
+      </div>
+      {% if current_user()['role'] in ('super_admin','investigator') %}
+      <form method="post" action="/verification/{{ d.id }}/decide" class="mt-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.full_path }}">
+        <div class="d-flex gap-1">
+          <button name="decision" value="under_review" class="btn btn-sm btn-outline-secondary">Review</button>
+          <button name="decision" value="verified" class="btn btn-sm btn-outline-success">Verify</button>
+          <button name="decision" value="escalated" class="btn btn-sm btn-outline-warning">Escalate</button>
+          <button name="decision" value="rejected" class="btn btn-sm btn-outline-danger">Reject</button>
+        </div>
+        <input class="form-control form-control-sm mt-1" name="remarks" placeholder="Investigator remarks (optional)">
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12"><div class="panel empty-state"><i class="bi bi-robot"></i>
+    No candidates in this queue. Candidates appear when cameras detect people with visual similarity above the configured threshold.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

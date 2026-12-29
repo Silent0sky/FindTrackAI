@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Sightings{% endblock %}
+{% block topbar %}Public Sightings{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+  <div class="d-flex gap-2">
+    <span class="status-pill st-new">New: {{ counts.get('new', 0) }}</span>
+    <span class="status-pill st-under_review">Review: {{ counts.get('under_review', 0) }}</span>
+    <span class="status-pill st-verified">Verified: {{ counts.get('verified', 0) }}</span>
+    <span class="status-pill st-rejected">Rejected: {{ counts.get('rejected', 0) }}</span>
+  </div>
+  <form class="d-flex gap-2" method="get">
+    <select class="form-select" style="max-width:200px" name="status">
+      <option value="">All statuses</option>
+      {% for s, l in status_labels.items() %}<option value="{{ s }}" {{ 'selected' if status_sel == s }}>{{ l }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-outline-secondary btn-sm">Filter</button>
+  </form>
+</div>
+<div class="table-responsive panel">
+  <table class="table table-hover ft-table mb-0">
+    <thead><tr><th>Ticket</th><th>Linked case</th><th>Location</th><th>When seen</th><th>Reporter</th><th>Photo</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for s in rows %}
+      <tr>
+        <td><code>{{ s.ticket_code }}</code></td>
+        <td>{{ s.case_code or '—' }}</td>
+        <td>{{ s.location[:40] }}</td>
+        <td>{{ fmt_dt(s.seen_at) }}</td>
+        <td>{{ s.reporter_name or 'anonymous' }}</td>
+        <td>{% if s.image_path %}<img class="person-thumb" src="/media/{{ s.image_path }}">{% else %}—{% endif %}</td>
+        <td><span class="status-pill st-{{ s.status }}">{{ status_labels.get(s.status, s.status) }}</span></td>
+        <td><a class="btn btn-sm btn-outline-secondary" href="/sightings/{{ s.id }}">Review</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8"><div class="empty-state"><i class="bi bi-inbox"></i>No sightings submitted yet.</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
