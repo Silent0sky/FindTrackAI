@@ -19,6 +19,13 @@
 
 FindTrack AI is a Flask application for authorized missing-person investigation workflows. It combines case records, reference photos, camera feeds, AI-assisted candidate ranking, public sighting submissions, and investigator review in one application.
 
+<p align="center">
+  <img src="docs/assets/readme-features.svg" alt="Pastel cards summarizing cases and users, AI assistance, camera monitoring, investigator review, the public portal, Telegram notifications, reports, and the responsive Pastel Neo-brutalist interface." width="100%">
+</p>
+
+<details>
+  <summary>Read the feature details as text</summary>
+
 | Area | Capabilities |
 |---|---|
 | Cases and users | Role-based access for super admins, investigators, and family members; case registration, multiple reference photos, review/approval, status tracking, search, and archive |
@@ -29,6 +36,8 @@ FindTrack AI is a Flask application for authorized missing-person investigation 
 | Notifications | Optional Telegram alerts and delivery logs, with administrator configuration and a test action |
 | Dashboard and reports | Database-backed summaries, charts, recent activity, printable reports, and CSV export |
 | Interface | Responsive **Pastel Neo-brutalist** design with lavender, mint, peach, sky-blue surfaces, dark outlines, and offset shadows |
+
+</details>
 
 ### AI workflow
 
@@ -190,7 +199,7 @@ Database migrations are in [`database/migrations/`](database/migrations/). The d
 | [`models/`](models/) | Model setup instructions; weight files are downloaded separately |
 | [`scripts/`](scripts/) | Model downloader and local HTTPS development server |
 | [`tests/`](tests/) | Pytest coverage for authentication, AI, cameras, cases, and workflows |
-| [`docs/`](docs/) | AI and camera guides, a dated test report, and README banner artwork |
+| [`docs/`](docs/) | AI and camera guides, a dated test report, and README banner/feature artwork |
 | `uploads/`, `logs/`, `instance/` | Local runtime evidence, logs, and generated credential key; keep private |
 
 Important feature modules include `modules/auth.py`, `modules/missing_persons.py`, `modules/camera_manager.py`, `modules/multi_camera.py`, `modules/ai_detection.py`, `modules/verification.py`, `modules/sightings.py`, `modules/reports.py`, `modules/telegram_bot.py`, and `modules/dashboard.py`.
