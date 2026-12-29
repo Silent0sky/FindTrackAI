@@ -4,6 +4,13 @@ import logging
 import os
 import threading
 
+if __name__ == "__main__":
+    from bootstrap import ensure_runtime
+
+    _bootstrap_exit_code = ensure_runtime()
+    if _bootstrap_exit_code is not None:
+        raise SystemExit(_bootstrap_exit_code)
+
 from flask import Flask, render_template
 
 from config import BASE_DIR, Config

@@ -13,6 +13,11 @@ AI model controls. The app saves it to the existing configured model path.
 This only downloads weights; it does not install or repair Python packages
 or Torch DLLs.
 
+On Windows, if PyTorch reports `DLL load failed while importing _C`, install
+the Microsoft [Visual C++ Redistributable x64](https://aka.ms/vs/17/release/vc_redist.x64.exe)
+and restart FindTrack AI. The web application can start while this optional AI
+runtime is unavailable, but detection and matching will remain disabled.
+
 | File                          | Model            | Size    | Used for                        | Required for |
 |-------------------------------|------------------|---------|---------------------------------|--------------|
 | `yolov8n.pt`                  | YOLOv8-nano      | ~6.5 MB | Person detection (bounding boxes + confidence) | Live detection |

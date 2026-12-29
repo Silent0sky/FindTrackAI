@@ -59,22 +59,22 @@ Detection confidence and visual similarity are retained as separate values. Simi
 ### Requirements
 
 - Windows 10/11 and Python 3.10 or newer on `PATH`
-- Internet access for the initial package and model downloads
+- Internet access for first-run package installation; model downloads are optional
 - A few GB of free disk space for Python packages, model weights, and uploaded evidence
 
-### 1. Create an environment and install dependencies
+### One-command launch
 
 ```powershell
-py -3.11 -m venv venv
-.\venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -r requirements.txt
+python app.py
 ```
 
-The commands above install the CPU build of PyTorch. For NVIDIA CUDA, install the PyTorch build that matches the machine's CUDA setup instead; see the [official PyTorch installation selector](https://pytorch.org/get-started/locally/).
+On first launch, FindTrack AI creates the project `venv`, installs CPU PyTorch and the packages in `requirements.txt`, checks the web runtime, initializes the SQLite database, and starts the server. Later launches reuse the environment; installation reruns only when requirements change or a required web dependency fails its check. First-run package installation needs internet and can take several minutes. Use Python 3.10+ on `PATH`.
 
-### 2. Configure secrets before the first launch
+If Windows cannot load PyTorch's native DLL, the web app still starts with AI marked unavailable; install the Visual C++ runtime as described in [Troubleshooting](#common-troubleshooting).
+
+New environments use CPU PyTorch for compatibility. If you want NVIDIA CUDA, install the matching PyTorch build into `venv` after the first setup; see the [official PyTorch installation selector](https://pytorch.org/get-started/locally/).
+
+### Optional: configure secrets before first launch
 
 ```powershell
 Copy-Item .env.example .env
@@ -90,9 +90,9 @@ python -c "import secrets; print(secrets.token_hex(32))"
 
 Keep `.env` and `instance/cred.key` private. Do not commit credentials, real camera URLs/passwords, bot tokens, or personal case data.
 
-### 3. Get the AI model weights (optional)
+### Optional: get the AI model weights
 
-The app can run without model weights, but AI detection/matching will report unavailable until the needed files are installed. Choose one method:
+Model weights are **not** downloaded automatically. The application starts without them, but AI detection/matching reports unavailable until you install the files. Choose one method:
 
 ```powershell
 python scripts\download_models.py
@@ -100,15 +100,9 @@ python scripts\download_models.py
 
 Or start the app, sign in as a super admin, and use the Dashboard's AI model controls to download missing weights. Downloads are saved to the configured model paths; the default paths are in `models/`. See [models/README.md](models/README.md) for file names, sources, and manual setup.
 
-The first DINOv2 initialization may also need internet access to cache its model code. After the required files and code are cached, inference can run offline.
+The first DINOv2 initialization may also need internet access to cache its model code. After the required files and code are cached, inference can run offline. `run.bat` is a Windows shortcut that calls the same `python app.py` bootstrap.
 
-### 4. Start FindTrack AI
-
-```powershell
-python app.py
-```
-
-Open **http://127.0.0.1:5000**. You can also run `run.bat`; on its first run it creates `venv`, installs CPU PyTorch and the requirements, then starts the server. It does not download the model weights automatically.
+Open **http://127.0.0.1:5000** after startup.
 
 > The development server binds to `0.0.0.0:5000` for local-network camera access. Keep it on a trusted private network; do not port-forward it or expose it directly to the public internet.
 
@@ -192,7 +186,7 @@ Database migrations are in [`database/migrations/`](database/migrations/). The d
 
 | Path | Responsibility |
 |---|---|
-| [`app.py`](app.py), [`config.py`](config.py) | Flask application setup, configuration, and blueprint registration |
+| [`app.py`](app.py), [`bootstrap.py`](bootstrap.py), [`config.py`](config.py) | One-command dependency bootstrap, Flask application setup, and configuration |
 | [`modules/`](modules/) | Authentication, cases, cameras, detection APIs, dashboard, sightings, verification, reports, Telegram, and admin routes |
 | [`ai/`](ai/) | Model loading, YOLO detection, DINOv2 feature extraction, similarity, and pipeline orchestration |
 | [`camera/`](camera/) | USB/browser/RTSP inputs, ONVIF discovery, camera workers, and lifecycle management |
@@ -221,7 +215,7 @@ Tests use isolated test databases and do not require live cameras or Telegram cr
 | Symptom | What to check |
 |---|---|
 | Dashboard says a model is unavailable | Check its displayed reason, confirm the expected file exists at the configured path, then use the model download or retry action |
-| `DLL load failed while importing _C` | Confirm the active Python is the app's virtual environment and that Torch/torchvision are a compatible build; weights alone cannot fix this |
+| `DLL load failed while importing _C` | The app will start with AI unavailable. On Windows, install the Microsoft [Visual C++ Redistributable x64](https://aka.ms/vs/17/release/vc_redist.x64.exe), then rerun `python app.py`; model weights alone cannot fix a Torch DLL error |
 | No candidates appear | Confirm YOLO and DINOv2 are loaded, the case is approved and has reference embeddings, and thresholds are suitable for your images |
 | Phone cannot start its camera | Phone browsers require a secure context; use HTTPS for LAN access, allow camera permission, and check that phone and server can reach each other |
 | Camera remains offline | Use Camera Management's connection test; check stream URL, credentials, firewall, camera availability, and Wi-Fi client isolation |
