@@ -10,6 +10,27 @@
   <img src="docs/assets/readme-guide.svg" alt="Pastel project guide showing the AI workflow, local setup, model files, camera sources, database groups, project folders, and responsible-use principles." width="100%">
 </p>
 
+## Screenshots from the running application
+
+<p align="center"><em>Real browser captures from a local app run with an isolated, empty database. No real case or sighting records are shown.</em></p>
+
+<p align="center">
+  <img src="docs/screenshots/public-portal.png" alt="FindTrack AI public portal homepage running in a browser" width="100%">
+</p>
+<p align="center"><strong>Public portal</strong></p>
+
+<details>
+  <summary>View more application screens</summary>
+  <p align="center">
+    <img src="docs/screenshots/case-directory.png" alt="Public missing-person case directory with search and an empty state" width="100%">
+  </p>
+  <p align="center"><strong>Public case directory</strong></p>
+  <p align="center">
+    <img src="docs/screenshots/sighting-form.png" alt="Public sighting submission form running in the application" width="100%">
+  </p>
+  <p align="center"><strong>Submit a sighting</strong></p>
+</details>
+
 <details>
   <summary>Open the full documentation: setup, configuration, database tables, project files, tests, and troubleshooting</summary>
 
@@ -195,7 +216,7 @@ Database migrations are in [`database/migrations/`](database/migrations/). The d
 | [`models/`](models/) | Model setup instructions; weight files are downloaded separately |
 | [`scripts/`](scripts/) | Model downloader and local HTTPS development server |
 | [`tests/`](tests/) | Pytest coverage for authentication, AI, cameras, cases, and workflows |
-| [`docs/`](docs/) | AI and camera guides, a dated test report, and README banner/feature artwork |
+| [`docs/`](docs/) | AI and camera guides, test report, README artwork, and real application screenshots |
 | `uploads/`, `logs/`, `instance/` | Local runtime evidence, logs, and generated credential key; keep private |
 
 Important feature modules include `modules/auth.py`, `modules/missing_persons.py`, `modules/camera_manager.py`, `modules/multi_camera.py`, `modules/ai_detection.py`, `modules/verification.py`, `modules/sightings.py`, `modules/reports.py`, `modules/telegram_bot.py`, and `modules/dashboard.py`.
