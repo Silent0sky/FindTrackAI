@@ -2,41 +2,146 @@
 {% block title %}FindTrack AI - Public Portal{% endblock %}
 {% block content %}
 <section class="public-hero">
-  <div class="container">
-    <h1 class="display-5 fw-bold">Helping find missing people,<br>one camera at a time.</h1>
-    <p class="lead" style="max-width:640px;">
-      Authorized investigators monitor registered cameras with AI person detection.
-      Suspected matches are always reviewed by a human before any action. Browse the public
-      directory below or report a sighting if you recognize someone.
-    </p>
-    <div class="d-flex gap-2 mt-3">
-      <a class="btn btn-light btn-lg" href="/missing"><i class="bi bi-person-lines-fill"></i> Browse cases</a>
-      <a class="btn btn-outline-primary btn-lg" href="/sighting"><i class="bi bi-eye"></i> Report a sighting</a>
+  <div class="container public-hero-layout">
+    <div class="public-hero-copy">
+      <span class="public-eyebrow"><i class="bi bi-heart-pulse"></i> Community-powered, investigator-led</span>
+      <h1>A useful detail can <span>move a search forward.</span></h1>
+      <p class="public-hero-lead">
+        Browse cases families have chosen to share, or tell us what you saw.
+        Every lead is reviewed by an authorized investigator; AI similarity is never treated as proof of identity.
+      </p>
+      <div class="public-hero-actions">
+        <a class="btn public-btn-primary" href="{{ url_for('public_portal.directory') }}">
+          <i class="bi bi-person-lines-fill"></i> Browse public cases
+        </a>
+        <a class="btn public-btn-secondary" href="{{ url_for('public_portal.submit_sighting') }}">
+          <i class="bi bi-eye"></i> Share a sighting
+        </a>
+      </div>
+      <div class="public-hero-note">
+        <i class="bi bi-shield-check"></i>
+        <span>Only approved case details appear in this directory.</span>
+      </div>
+    </div>
+
+    <div class="public-hero-art" aria-label="How community reports are handled">
+      <div class="hero-art-orbit hero-art-orbit-one" aria-hidden="true"></div>
+      <div class="hero-art-orbit hero-art-orbit-two" aria-hidden="true"></div>
+      <div class="public-flow-card">
+        <div class="public-flow-heading">
+          <span class="flow-icon"><i class="bi bi-broadcast-pin"></i></span>
+          <div>
+            <span class="flow-overline">A COMMUNITY LEAD</span>
+            <h2>Small details matter.</h2>
+          </div>
+        </div>
+        <p class="flow-intro">A simple, careful path from a public case to a human review.</p>
+        <div class="public-flow-steps">
+          <div class="public-flow-step">
+            <span class="flow-step-icon"><i class="bi bi-search"></i></span>
+            <div><strong>Browse</strong><small>See approved public cases</small></div>
+            <span class="flow-step-number">01</span>
+          </div>
+          <div class="public-flow-step">
+            <span class="flow-step-icon"><i class="bi bi-chat-left-text"></i></span>
+            <div><strong>Share</strong><small>Send a sighting or detail</small></div>
+            <span class="flow-step-number">02</span>
+          </div>
+          <div class="public-flow-step">
+            <span class="flow-step-icon"><i class="bi bi-person-check"></i></span>
+            <div><strong>Review</strong><small>An investigator checks the lead</small></div>
+            <span class="flow-step-number">03</span>
+          </div>
+        </div>
+        <div class="public-flow-footer">
+          <i class="bi bi-shield-lock"></i>
+          <span>Human-reviewed. Never an automatic identity match.</span>
+        </div>
+      </div>
     </div>
   </div>
 </section>
-<section class="container py-5">
-  <h4 class="mb-3">Recent approved cases</h4>
-  <div class="row g-3">
+
+<section class="container public-assurances" aria-label="Our safeguards">
+  <div class="public-assurance">
+    <span class="assurance-icon assurance-lilac"><i class="bi bi-check2-circle"></i></span>
+    <div><strong>Shared with consent</strong><span>Families choose which cases are public.</span></div>
+  </div>
+  <div class="public-assurance">
+    <span class="assurance-icon assurance-mint"><i class="bi bi-person-check"></i></span>
+    <div><strong>People make decisions</strong><span>Investigators review reports and possible leads.</span></div>
+  </div>
+  <div class="public-assurance">
+    <span class="assurance-icon assurance-peach"><i class="bi bi-shield-lock"></i></span>
+    <div><strong>Privacy comes first</strong><span>Private family contact details stay private.</span></div>
+  </div>
+</section>
+
+<section class="container public-cases-section">
+  <div class="public-section-heading">
+    <div>
+      <span class="public-section-kicker">PUBLIC DIRECTORY</span>
+      <h2>Recent approved cases</h2>
+      <p>These cases have been approved for public sharing.</p>
+    </div>
+    <a class="public-view-all" href="{{ url_for('public_portal.directory') }}">
+      View all cases <i class="bi bi-arrow-up-right"></i>
+    </a>
+  </div>
+
+  <div class="row g-4">
     {% for c in cases %}
-    <div class="col-6 col-md-4 col-lg-3">
-      <a class="text-decoration-none" href="/missing/{{ c.case_code }}">
-        <div class="panel public-card h-100 overflow-hidden">
-          {% if c.primary_image %}
-          <img class="missing-portrait" src="/media/{{ c.primary_image }}" alt="{{ c.full_name }}">
-          {% else %}<div class="missing-portrait d-grid" style="place-items:center;"><i class="bi bi-person" style="font-size:3rem;color:#8fa3c8;"></i></div>{% endif %}
-          <div class="p-2">
-            <strong>{{ c.full_name }}</strong>
-            <div class="small text-secondary">{{ c.age or 'age unknown' }} · {{ c.gender or '' }}</div>
-            <div class="small text-secondary"><i class="bi bi-geo-alt"></i> {{ c.last_seen_location }}</div>
-            <span class="status-pill st-{{ c.status }}">{{ c.status.replace('_',' ') }}</span>
+    <div class="col-12 col-sm-6 col-lg-4">
+      <a class="public-case-link" href="{{ url_for('public_portal.case_detail', case_code=c.case_code) }}">
+        <article class="public-case-card h-100">
+          <div class="public-case-media">
+            {% if c.primary_image %}
+            <img src="{{ url_for('public_portal.media', rel=c.primary_image) }}" alt="Photo of {{ c.full_name }}" loading="lazy">
+            {% else %}
+            <div class="public-case-placeholder" aria-hidden="true"><i class="bi bi-person"></i></div>
+            {% endif %}
+            <span class="public-case-label"><i class="bi bi-check-circle"></i> Public case</span>
           </div>
-        </div>
+          <div class="public-case-body">
+            <div class="public-case-title-row">
+              <h3>{{ c.full_name }}</h3>
+              <i class="bi bi-arrow-up-right public-case-arrow" aria-hidden="true"></i>
+            </div>
+            <div class="public-case-meta">
+              {% if c.age %}<span>{{ c.age }} years</span>{% else %}<span>Age not listed</span>{% endif %}
+              {% if c.gender %}<span>{{ c.gender }}</span>{% endif %}
+            </div>
+            <p class="public-case-location"><i class="bi bi-geo-alt"></i> {{ c.last_seen_location or 'Location not listed' }}</p>
+            <span class="status-pill st-{{ c.status }}">{{ c.status.replace('_', ' ') }}</span>
+          </div>
+        </article>
       </a>
     </div>
     {% else %}
-    <div class="col-12"><div class="panel empty-state"><i class="bi bi-people"></i>No approved public cases at the moment.</div></div>
+    <div class="col-12">
+      <div class="public-empty-card">
+        <span class="public-empty-icon"><i class="bi bi-people"></i></span>
+        <div>
+          <h3>No public cases are listed right now</h3>
+          <p>You can still share a relevant sighting with the investigation team.</p>
+        </div>
+        <a class="btn public-btn-secondary" href="{{ url_for('public_portal.submit_sighting') }}">
+          Share a sighting <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    </div>
     {% endfor %}
   </div>
+</section>
+
+<section class="container public-bottom-cta">
+  <div>
+    <span class="public-section-kicker">YOU CAN HELP</span>
+    <h2>Noticed something worth sharing?</h2>
+    <p>Pass along the place, time, and details you remember. An investigator will review your report.</p>
+  </div>
+  <a class="btn public-btn-primary" href="{{ url_for('public_portal.submit_sighting') }}">
+    Submit a sighting <i class="bi bi-arrow-right"></i>
+  </a>
 </section>
 {% endblock %}

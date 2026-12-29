@@ -13,6 +13,27 @@ def _jpg(color=(40, 90, 160)):
 
 
 # ---------------------------------------------------------- public sighting
+def test_public_home_shows_safe_case_and_sighting_actions(app):
+    response = app.test_client().get("/")
+    page = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert 'href="/missing"' in page
+    assert 'href="/sighting"' in page
+    assert "AI similarity is never treated as proof of identity." in page
+    assert "Private family contact details stay private." in page
+
+
+def test_public_home_links_to_approved_case_details(app, approved_case):
+    response = app.test_client().get("/")
+    page = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert approved_case["full_name"] in page
+    assert f'/missing/{approved_case["case_code"]}' in page
+    assert "Photo of " + approved_case["full_name"] in page
+
+
 def test_public_sighting_submission(app):
     c = app.test_client()
     page = c.get("/sighting")
