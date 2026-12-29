@@ -29,6 +29,11 @@
     <img src="docs/screenshots/sighting-form.png" alt="Public sighting submission form running in the application" width="100%">
   </p>
   <p align="center"><strong>Submit a sighting</strong></p>
+  <p align="center">
+    <img src="docs/screenshots/admin-dashboard.png" alt="FindTrack AI admin dashboard with case, review, detection, sighting, and camera summaries" width="100%">
+  </p>
+  <p align="center"><strong>Admin dashboard</strong></p>
+  <p align="center"><em>This dashboard capture uses an empty isolated database. AI is marked limited because model weights and a compatible runtime are not configured in the capture environment.</em></p>
 </details>
 
 <details>
