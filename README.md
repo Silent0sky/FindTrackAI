@@ -20,7 +20,8 @@
 <p align="center"><strong>Public portal</strong></p>
 
 <details>
-  <summary>View more application screens</summary>
+  <summary>View public, investigator, monitoring, and admin screens</summary>
+  <h3>Public portal and staff access</h3>
   <p align="center">
     <img src="docs/screenshots/case-directory.png" alt="Public missing-person case directory with search and an empty state" width="100%">
   </p>
@@ -30,10 +31,60 @@
   </p>
   <p align="center"><strong>Submit a sighting</strong></p>
   <p align="center">
+    <img src="docs/screenshots/staff-sign-in.png" alt="Responsive FindTrack AI staff sign-in page" width="100%">
+  </p>
+  <p align="center"><strong>Staff sign-in</strong></p>
+
+  <h3>Case management and review</h3>
+  <p align="center">
+    <img src="docs/screenshots/case-management.png" alt="Investigator missing-person case directory with search and status filters" width="100%">
+  </p>
+  <p align="center"><strong>Case management</strong></p>
+  <p align="center">
+    <img src="docs/screenshots/case-registration.png" alt="Investigator case registration form with private family-contact and photo fields" width="100%">
+  </p>
+  <p align="center"><strong>Register a case</strong></p>
+  <p align="center">
+    <img src="docs/screenshots/sighting-review.png" alt="Investigator public-sighting review queue" width="100%">
+  </p>
+  <p align="center"><strong>Sighting review</strong></p>
+  <p align="center">
+    <img src="docs/screenshots/ai-detections.png" alt="AI detection records with status filters and separate YOLO and similarity columns" width="100%">
+  </p>
+  <p align="center"><strong>AI detection records</strong></p>
+  <p align="center">
+    <img src="docs/screenshots/verification-queue.png" alt="Human candidate verification queue with review states and responsible-use notice" width="100%">
+  </p>
+  <p align="center"><strong>Candidate verification</strong></p>
+
+  <h3>Camera monitoring and reporting</h3>
+  <p align="center">
+    <img src="docs/screenshots/camera-management.png" alt="Camera management list with an empty state" width="100%">
+  </p>
+  <p align="center"><strong>Camera management</strong></p>
+  <p align="center">
+    <img src="docs/screenshots/live-monitoring.png" alt="Live camera monitoring controls and empty camera grid" width="100%">
+  </p>
+  <p align="center"><strong>Live monitoring</strong></p>
+  <p align="center">
+    <img src="docs/screenshots/reports-overview.png" alt="Reports and CSV export options for cases, detections, sightings, verification, cameras, and notifications" width="100%">
+  </p>
+  <p align="center"><strong>Reports and exports</strong></p>
+
+  <h3>Administration</h3>
+  <p align="center">
     <img src="docs/screenshots/admin-dashboard.png" alt="FindTrack AI admin dashboard with case, review, detection, sighting, and camera summaries" width="100%">
   </p>
   <p align="center"><strong>Admin dashboard</strong></p>
   <p align="center"><em>This dashboard capture uses an empty isolated database. AI is marked limited because model weights and a compatible runtime are not configured in the capture environment.</em></p>
+  <p align="center">
+    <img src="docs/screenshots/user-management.png" alt="Super-admin user-management page with create-user form and user list" width="100%">
+  </p>
+  <p align="center"><strong>User management</strong></p>
+  <p align="center">
+    <img src="docs/screenshots/telegram-alerts.png" alt="Telegram notification settings, rules, recipients, and delivery log" width="100%">
+  </p>
+  <p align="center"><strong>Telegram alerts</strong></p>
 </details>
 
 <details>

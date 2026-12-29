@@ -1,32 +1,58 @@
 {% extends "base.html" %}
 {% block title %}Sign in - FindTrack AI{% endblock %}
 {% block content %}
-<div class="row justify-content-center align-items-center" style="min-height: 72vh;">
-  <div class="col-md-5 col-lg-4">
-    <div class="panel panel-pad">
-      <div class="text-center mb-4">
-        <span class="brand-icon login-brand-icon d-inline-grid mb-2">
-          <i class="bi bi-broadcast-pin"></i></span>
-        <h4 class="mt-2 mb-0">FindTrack AI</h4>
-        <div class="text-secondary small">Authorized personnel sign-in</div>
+<div class="login-page">
+  <section class="login-story" aria-label="FindTrack AI workspace">
+    <div class="login-story-copy">
+      <span class="login-eyebrow"><i class="bi bi-shield-lock"></i> Secure investigator workspace</span>
+      <h1>Welcome back.<br><span>Let's keep the work moving.</span></h1>
+      <p>Access approved cases, review public reports, and manage camera monitoring in one investigator-led workspace.</p>
+    </div>
+    <div class="login-story-highlights">
+      <div class="login-highlight">
+        <span class="login-highlight-icon"><i class="bi bi-person-check"></i></span>
+        <div><strong>Human-first review</strong><small>Every possible match needs investigator review.</small></div>
       </div>
-      <form method="post" action="/login{% if request.args.get('next') %}?next={{ request.args.get('next') }}{% endif %}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <div class="mb-3">
-          <label class="form-label small">Username or email</label>
-          <input class="form-control" name="username" required autofocus>
-        </div>
-        <div class="mb-3">
-          <label class="form-label small">Password</label>
-          <input class="form-control" type="password" name="password" required>
-        </div>
-        <button class="btn btn-accent w-100"><i class="bi bi-box-arrow-in-right"></i> Sign in</button>
-      </form>
-      <div class="text-center mt-3 small">
-        <a href="/register">Register a family account</a> ·
-        <a href="/" target="_blank">Public portal</a>
+      <div class="login-highlight">
+        <span class="login-highlight-icon"><i class="bi bi-shield-check"></i></span>
+        <div><strong>Authorized access</strong><small>Workspace tools are available after sign-in.</small></div>
       </div>
     </div>
-  </div>
+    <div class="login-story-mark" aria-hidden="true">
+      <span><i class="bi bi-broadcast-pin"></i></span>
+      <span>FINDTRACK AI <small>CASE &amp; CAMERA WORKSPACE</small></span>
+    </div>
+  </section>
+
+  <section class="login-card" aria-labelledby="login-title">
+    <div class="login-card-brand">
+      <span class="brand-icon login-brand-icon"><i class="bi bi-broadcast-pin"></i></span>
+      <span class="login-card-caption">AUTHORIZED PERSONNEL</span>
+    </div>
+    <h2 id="login-title">Sign in to your workspace</h2>
+    <p class="login-card-description">Enter your account details to continue.</p>
+
+    <form method="post" action="/login{% if request.args.get('next') %}?next={{ request.args.get('next') }}{% endif %}" class="login-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label" for="login-username">Username or email</label>
+        <input class="form-control" id="login-username" name="username" autocomplete="username" required autofocus>
+      </div>
+      <div class="mb-4">
+        <label class="form-label" for="login-password">Password</label>
+        <input class="form-control" id="login-password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-accent login-submit" type="submit">
+        <i class="bi bi-box-arrow-in-right"></i> Sign in
+      </button>
+    </form>
+
+    <div class="login-links">
+      <span>Need a family account? <a href="/register">Register</a></span>
+      <a class="login-public-link" href="/" target="_blank" rel="noopener noreferrer">
+        <i class="bi bi-arrow-up-right"></i> Visit public portal
+      </a>
+    </div>
+  </section>
 </div>
 {% endblock %}

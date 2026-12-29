@@ -3,6 +3,18 @@ from tests.conftest import _login
 
 
 # ---------------------------------------------------------- login/logout
+def test_login_page_has_full_layout_and_preserves_auth_fields(client):
+    response = client.get("/login")
+    page = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert 'class="login-page"' in page
+    assert 'class="login-story"' in page
+    assert 'id="login-username" name="username"' in page
+    assert 'id="login-password" name="password"' in page
+    assert 'name="csrf_token"' in page
+
+
 def test_login_success_logout(client):
     r = _login(client, "admin", "Admin@12345")
     assert b"Dashboard" in r.data or r.status_code == 200
