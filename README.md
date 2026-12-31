@@ -242,7 +242,7 @@ See the complete [Camera Setup Guide](docs/CAMERA_SETUP.md), including Android H
 ## Telegram notifications
 
 1. Create a bot with Telegram's `@BotFather`.
-2. For a one-time Render setup, add `FINDTRACK_TELEGRAM_BOT_TOKEN`, `FINDTRACK_TELEGRAM_INVESTIGATOR_CHAT_ID`, and any channel settings below under the Render service's **Environment** page. Environment values are used if the matching Admin setting is absent, so they remain available after a redeploy. Never paste the token into chat or commit it.
+2. For a one-time Render setup, add `FINDTRACK_TELEGRAM_BOT_TOKEN`, `FINDTRACK_TELEGRAM_INVESTIGATOR_CHAT_ID`, and any channel settings below under the Render service's **Environment** page. The environment token is authoritative when set; other environment values are fallbacks for empty Admin settings. These values remain available after a redeploy. Never paste the token into chat or commit it.
 3. You can still configure values in **Admin → Telegram Alerts**; a blank token field keeps the saved token. Tokens are never sent back to the page.
 4. Select the events to receive and use the built-in test action.
 5. Review message delivery results in the notification logs.
