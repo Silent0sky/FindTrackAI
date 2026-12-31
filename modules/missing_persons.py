@@ -30,6 +30,23 @@ def can_view_full(user, row):
     return user and user["role"] in ("super_admin", "investigator")
 
 
+def _publicly_approved(status, is_public, consent_public_directory):
+    return status == "approved" and bool(is_public) and bool(consent_public_directory)
+
+
+def _publish_public_channel_notice(pid):
+    from modules.telegram_bot import notify_channel_publish
+    result = notify_channel_publish(pid)
+    outcomes = result.split("; ")
+    if outcomes and all(outcome == "sent" for outcome in outcomes):
+        flash("Public Telegram channel notified.", "success")
+    elif any(outcome.startswith("failed:") for outcome in outcomes):
+        flash("Case approved, but Telegram notification failed. Check Telegram Alerts logs.",
+              "warning")
+    else:
+        flash(f"Telegram public-channel notice not sent: {result}.", "info")
+
+
 # ------------------------------------------------------------------ list
 @bp.route("/")
 @login_required
@@ -89,7 +106,8 @@ def create():
         # admins/officers may set status directly; family always pending
         if u["role"] in ("super_admin", "investigator") and form.get("status") in STATUSES:
             status = form.get("status")
-        is_public = 1 if (form.get("consent_public") or
+        consent_public = bool(form.get("consent_public"))
+        is_public = 1 if (consent_public or
                           (u["role"] in ("super_admin", "investigator") and status == "approved")) else 0
         case_code = gen_code("MP")
         pid = db.execute(
@@ -105,7 +123,7 @@ def create():
              form.get("additional_notes") or "", form.get("family_contact_name") or "",
              form.get("family_contact_phone") or "", form.get("family_contact_email") or "",
              (form.get("family_telegram_chat_id") or "").strip(),
-             1 if form.get("consent_public") else 0,
+             1 if consent_public else 0,
              1 if form.get("consent_notifications") else 0,
              status, is_public,
              u["id"] if u["role"] == "investigator" else None))
@@ -115,6 +133,8 @@ def create():
         if u["role"] == "family":
             from modules.telegram_bot import notify_new_family_case
             notify_new_family_case(pid)
+        if _publicly_approved(status, is_public, consent_public):
+            _publish_public_channel_notice(pid)
         flash(f"Case {case_code} registered ({len(saved)} image(s)).", "success")
         return redirect(url_for("missing_persons.detail", pid=pid))
     return render_template("missing_persons/form.html", row=None, statuses=STATUSES,
@@ -210,6 +230,10 @@ def edit(pid):
         status = row["status"]
         if u["role"] in ("super_admin", "investigator") and form.get("status") in STATUSES:
             status = form.get("status")
+        was_publicly_approved = _publicly_approved(
+            row["status"], row["is_public"], row["consent_public_directory"])
+        consent_public = bool(form.get("consent_public"))
+        is_public = 1 if consent_public else row["is_public"]
         db.execute(
             "UPDATE missing_persons SET full_name=?, age=?, gender=?, height_cm=?, "
             " last_seen_date=?, last_seen_location=?, clothing_description=?, "
@@ -230,10 +254,10 @@ def edit(pid):
              form.get("family_contact_phone", row["family_contact_phone"]),
              form.get("family_contact_email", row["family_contact_email"]),
              (form.get("family_telegram_chat_id") or row["family_telegram_chat_id"]).strip(),
-             1 if form.get("consent_public") else 0,
+             1 if consent_public else 0,
              1 if form.get("consent_notifications") else 0,
              status,
-             1 if form.get("consent_public") else row["is_public"],
+             is_public,
              form.get("assigned_officer") or row["assigned_officer"],
              utcnow_iso(), pid))
         saved = _save_images(pid, u, make_primary=False)
@@ -243,6 +267,9 @@ def edit(pid):
             if status in ("found", "closed"):
                 from modules.telegram_bot import notify_status_change
                 notify_status_change(pid, status)
+        if (not was_publicly_approved and
+                _publicly_approved(status, is_public, consent_public)):
+            _publish_public_channel_notice(pid)
         log_activity("missing_person_edit", "missing_person", pid)
         flash("Case updated.", "success")
         return redirect(url_for("missing_persons.detail", pid=pid))
@@ -299,6 +326,8 @@ def approve(pid):
     row = db.query("SELECT * FROM missing_persons WHERE id=?", (pid,), one=True)
     if not row:
         abort(404)
+    was_publicly_approved = _publicly_approved(
+        row["status"], row["is_public"], row["consent_public_directory"])
     action = request.form.get("action") or "approve"
     new = {"approve": "approved", "investigate": "under_investigation",
            "reject_public": row["status"]}.get(action, "approved")
@@ -316,6 +345,9 @@ def approve(pid):
         n = pipeline.embed_missing_person(pid)
         from modules.telegram_bot import notify_status_change
         notify_status_change(pid, "approved")
+        if (not was_publicly_approved and
+                _publicly_approved(new, is_public, row["consent_public_directory"])):
+            _publish_public_channel_notice(pid)
         flash(f"Case approved and published to authorized views ({n} image embedding(s) computed).",
               "success")
     else:

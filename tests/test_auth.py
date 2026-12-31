@@ -15,6 +15,30 @@ def test_login_page_has_full_layout_and_preserves_auth_fields(client):
     assert 'name="csrf_token"' in page
 
 
+def test_login_page_links_to_configured_telegram_channel(client, app):
+    from database import db
+    db.set_setting("telegram_channel_username", "@FindTrackAI_Updates")
+
+    response = client.get("/login")
+    page = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert 'href="https://t.me/FindTrackAI_Updates"' in page
+    assert "Join public Telegram channel" in page
+
+    db.set_setting("telegram_channel_username", "")
+
+
+def test_login_page_hides_invalid_telegram_channel_link(client, app):
+    from database import db
+    db.set_setting("telegram_channel_username", "https://example.com")
+
+    response = client.get("/login")
+
+    assert b"Join public Telegram channel" not in response.data
+    db.set_setting("telegram_channel_username", "")
+
+
 def test_login_success_logout(client):
     r = _login(client, "admin", "Admin@12345")
     assert b"Dashboard" in r.data or r.status_code == 200

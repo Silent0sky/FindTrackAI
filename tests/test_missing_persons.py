@@ -33,6 +33,27 @@ def test_register_with_images_and_approve(admin_client, approved_case):
     assert os.path.isfile(full), "image file stored on disk"
 
 
+def test_approval_notifies_channel_for_consented_public_case(
+        admin_client, approved_case, monkeypatch):
+    from ai import pipeline
+    from database import db
+    from modules import telegram_bot
+
+    pid = approved_case["id"]
+    db.execute("UPDATE missing_persons SET status='pending_approval', is_public=0 WHERE id=?",
+               (pid,))
+    published = []
+    monkeypatch.setattr(telegram_bot, "notify_channel_publish",
+                        lambda case_id: published.append(case_id) or "sent")
+    monkeypatch.setattr(pipeline, "embed_missing_person", lambda _case_id: 0)
+
+    response = admin_client.post(f"/missing-persons/{pid}/approve",
+                                 data={"action": "approve"}, follow_redirects=False)
+
+    assert response.status_code == 302
+    assert published == [pid]
+
+
 def test_case_code_sequence(app, admin_client):
     from database import db
     data = {"full_name": "Code Seq", "last_seen_date": "2026-12-02",

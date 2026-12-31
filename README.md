@@ -248,6 +248,8 @@ See the complete [Camera Setup Guide](docs/CAMERA_SETUP.md), including Android H
 
 Users can message the bot with `/start` to receive a welcome and their chat ID. The **Show Chat ID** menu button or `/id` command displays it again.
 
+For public updates, create a Telegram channel, add the bot as an administrator with permission to post, and configure its channel ID and public username in **Admin → Telegram Alerts**. Set the public app URL and enable **Publish approved notices to public channel**. Cases are posted only after approval and with public-directory consent; the login page and the bot's **Join Channel** action link to the configured channel. On Render, the public app URL defaults to `RENDER_EXTERNAL_URL`. Telegram bots cannot find users by phone number, so individuals must start the bot or join the channel to receive updates.
+
 Family notifications are limited to verified, consented contacts. Treat bot tokens and chat identifiers as secrets.
 
 ## Database tables

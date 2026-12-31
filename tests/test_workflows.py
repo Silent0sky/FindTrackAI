@@ -166,6 +166,65 @@ def test_telegram_settings_ui(admin_client):
     assert db.get_setting("notify_sighting") == "0"
 
 
+def test_telegram_channel_notice_contains_public_case_link(app, admin_client,
+                                                            approved_case, monkeypatch):
+    from database import db
+    from modules import telegram_bot
+
+    db.set_setting("channel_publish_enabled", "1")
+    db.set_setting("telegram_channel_id", "@FindTrackAI_Updates")
+    db.set_setting("telegram_public_app_url", "https://findtrack-ai.onrender.com")
+    sent = []
+    monkeypatch.setattr(
+        telegram_bot, "_send",
+        lambda chat, text, image_path=None, photo_parse_mode=None:
+        sent.append((chat, text, image_path, photo_parse_mode)) or "sent")
+
+    result = telegram_bot.notify_channel_publish(approved_case["id"])
+
+    assert result == "sent"
+    assert sent[0][0] == "@FindTrackAI_Updates"
+    assert f"https://findtrack-ai.onrender.com/missing/{approved_case['case_code']}" in sent[0][1]
+    assert sent[0][3] == "HTML"
+
+    db.execute("UPDATE missing_persons SET consent_public_directory=0 WHERE id=?",
+               (approved_case["id"],))
+    assert telegram_bot.notify_channel_publish(approved_case["id"]) == \
+        "skipped: no publication consent"
+    assert len(sent) == 1
+    db.execute("UPDATE missing_persons SET consent_public_directory=1, is_public=1 WHERE id=?",
+               (approved_case["id"],))
+
+    db.set_setting("channel_publish_enabled", "0")
+    db.set_setting("telegram_channel_id", "")
+    db.set_setting("telegram_public_app_url", "")
+
+
+def test_telegram_public_app_url_uses_render_external_url(monkeypatch):
+    from modules import telegram_bot
+
+    monkeypatch.setenv("RENDER_EXTERNAL_URL", "https://findtrack-ai.onrender.com")
+    monkeypatch.setattr(telegram_bot, "get_setting", lambda _key, _default="": "")
+
+    assert telegram_bot._public_app_url() == "https://findtrack-ai.onrender.com"
+
+
+def test_telegram_channel_command_uses_configured_public_link(app, monkeypatch):
+    from database import db
+    from modules import telegram_bot
+
+    db.set_setting("telegram_channel_username", "@FindTrackAI_Updates")
+    messages = []
+    monkeypatch.setattr(
+        telegram_bot, "_send_menu",
+        lambda _chat_id, text: messages.append(text))
+
+    telegram_bot._handle_user_command("998877661", "/channel")
+
+    assert "https://t.me/FindTrackAI_Updates" in messages[0]
+    db.set_setting("telegram_channel_username", "")
+
+
 def test_telegram_start_welcomes_user_with_chat_id(app, monkeypatch):
     from database import db
     from modules import telegram_bot

@@ -1,7 +1,10 @@
 """Telegram Bot API integration: alerts to investigators, consented family
 accounts and an optional public channel. Every send is logged with its result.
 """
+import html
 import logging
+import os
+import re
 
 import requests
 
@@ -20,7 +23,7 @@ def _app_cfg():
         return Config
 
 
-def _send(chat_id, text, image_path=None):
+def _send(chat_id, text, image_path=None, photo_parse_mode=None):
     """Send a message (optionally with photo). Returns 'sent' or 'failed: ...'.
     Never raises."""
     tok = get_setting("telegram_bot_token", "")
@@ -34,12 +37,15 @@ def _send(chat_id, text, image_path=None):
             full = abs_upload_path(image_path)
             if os.path.isfile(full):
                 with open(full, "rb") as f:
+                    data = {"chat_id": chat_id, "caption": text[:1000]}
+                    if photo_parse_mode:
+                        data["parse_mode"] = photo_parse_mode
                     r = requests.post(f"{base}/bot{tok}/sendPhoto",
-                                      data={"chat_id": chat_id, "caption": text[:1000]},
-                                      files={"photo": f}, timeout=12)
+                                      data=data, files={"photo": f}, timeout=12)
             else:
                 r = requests.post(f"{base}/bot{tok}/sendMessage",
-                                  json={"chat_id": chat_id, "text": text}, timeout=12)
+                                  json={"chat_id": chat_id, "text": text,
+                                        "parse_mode": "HTML"}, timeout=12)
         else:
             r = requests.post(f"{base}/bot{tok}/sendMessage",
                               json={"chat_id": chat_id, "text": text,
@@ -168,30 +174,36 @@ def notify_camera_failure(camera_id, message):
 
 
 def notify_channel_publish(pid):
-    """Admin action: publish an approved notice to the public channel."""
+    """Publish an approved, consented notice to configured public channels."""
     if get_setting("channel_publish_enabled", "0") != "1":
         return "skipped: channel publishing disabled"
     row = db.query("SELECT * FROM missing_persons WHERE id=?", (pid,), one=True)
     if not row:
         return "skipped: case missing"
+    if row["status"] != "approved":
+        return "skipped: case not approved"
     if not (row["is_public"] and row["consent_public_directory"]):
         return "skipped: no publication consent"
     chan = get_setting("telegram_channel_id", "")
     rows = db.query("SELECT chat_id FROM telegram_accounts WHERE account_type='channel' "
                     "AND is_enabled=1")
-    ids = [r["chat_id"] for r in rows] + ([chan] if chan else [])
+    ids = list(dict.fromkeys([r["chat_id"] for r in rows] + ([chan] if chan else [])))
     if not ids:
         return "skipped: no channel configured"
     img = None
     im = db.query("SELECT file_path FROM missing_person_images WHERE missing_person_id=? "
                   "ORDER BY is_primary DESC, id LIMIT 1", (pid,), one=True)
     img = im["file_path"] if im else None
-    text = (f"<b>MISSING PERSON NOTICE</b>\n{row['case_code']}\n"
-            f"Name: {row['full_name']}\nAge: {row['age'] or 'unknown'}\n"
-            f"Last seen: {row['last_seen_location']} on {row['last_seen_date']}\n"
-            f"Clothing: {row['clothing_description'] or 'n/a'}\n"
-            f"(Published with family consent. Contact via authorized investigators.)")
-    results = [_send(chat, text, img) for chat in ids]
+    case_url = f"{_public_app_url().rstrip('/')}/missing/{row['case_code']}"
+    text = (f"<b>MISSING PERSON NOTICE</b>\n{html.escape(str(row['case_code']))}\n"
+            f"Name: {html.escape(str(row['full_name'] or ''))}\n"
+            f"Age: {html.escape(str(row['age'] or 'unknown'))}\n"
+            f"Last seen: {html.escape(str(row['last_seen_location'] or 'unknown'))} "
+            f"on {html.escape(str(row['last_seen_date'] or 'unknown'))}\n"
+            f"Clothing: {html.escape(str(row['clothing_description'] or 'n/a'))}\n"
+            f"<a href=\"{html.escape(case_url, quote=True)}\">Open public case</a>\n"
+            f"(Shared with public-directory consent. Contact via authorized investigators.)")
+    results = [_send(chat, text, img, photo_parse_mode="HTML") for chat in ids]
     return "; ".join(results)
 
 
@@ -207,8 +219,9 @@ def telegram_settings_context():
         "telegram_bot_token": get_setting("telegram_bot_token", ""),
         "telegram_investigator_chat_id": get_setting("telegram_investigator_chat_id", ""),
         "telegram_channel_id": get_setting("telegram_channel_id", ""),
-        "telegram_channel_username": get_setting("telegram_channel_username", "@FindTrackAi"),
-        "telegram_public_app_url": get_setting("telegram_public_app_url", "https://127.0.0.1:5000"),
+        "telegram_channel_username": get_setting("telegram_channel_username", ""),
+        "telegram_public_app_url": get_setting("telegram_public_app_url",
+                                               _default_public_app_url()),
         "telegram_base_url": get_setting("telegram_base_url", ""),
     }, "toggles": toggles, "accounts": accounts, "logs": logs}
 
@@ -265,13 +278,25 @@ def configure_bot_menu():
         return f"failed: {exc}"
 
 
+def _default_public_app_url():
+    return os.environ.get("RENDER_EXTERNAL_URL", "").strip() or "https://127.0.0.1:5000"
+
+
 def _public_app_url():
     url = get_setting("telegram_public_app_url", "").strip()
-    return url or "https://127.0.0.1:5000"
+    return url or _default_public_app_url()
 
 
-def _channel_username():
-    return get_setting("telegram_channel_username", "@FindTrackAi").strip() or "@FindTrackAi"
+def public_channel_url():
+    username = get_setting("telegram_channel_username", "").strip()
+    if not username:
+        channel_id = get_setting("telegram_channel_id", "").strip()
+        username = channel_id if channel_id.startswith("@") else ""
+    if username.startswith("@"):
+        username = username[1:]
+    if not re.fullmatch(r"[A-Za-z0-9_]{5,32}", username):
+        return ""
+    return f"https://t.me/{username}"
 
 
 def _channel_member(chat_id):
@@ -317,19 +342,23 @@ def _send_menu(chat_id, text):
 
 
 def _send_join_gate(chat_id):
-    channel = _channel_username()
-    text = (f"🔒 <b>Channel access required</b>\n\n"
-            f"Join {channel} first, then return here and press <b>Public Cases</b>.")
+    channel_url = public_channel_url()
+    text = ("🔒 <b>Channel access required</b>\n\n"
+            "Join the public updates channel, then return here and press "
+            "<b>Public Cases</b>.")
+    buttons = []
+    if channel_url:
+        buttons.append([{"text": "📢 Open public channel", "url": channel_url}])
+    else:
+        text += "\nThe public channel link is not configured yet."
+    buttons.append([{"text": "✅ I joined - continue", "callback_data": "continue"}])
     base = get_setting("telegram_base_url", "") or _app_cfg().get("TELEGRAM_BASE_URL")
     tok = get_setting("telegram_bot_token", "")
     if not tok:
         return
     requests.post(f"{base}/bot{tok}/sendMessage",
                   json={"chat_id": chat_id, "text": text, "parse_mode": "HTML",
-                        "reply_markup": {"inline_keyboard": [
-                            [{"text": "📢 Open public channel", "url": f"https://t.me/{channel.lstrip('@')}"}],
-                            [{"text": "✅ I joined - continue", "callback_data": "continue"}],
-                        ]}},
+                        "reply_markup": {"inline_keyboard": buttons}},
                   timeout=12)
 
 
@@ -421,8 +450,15 @@ def _handle_user_command(chat_id, text):
             _send_cases(chat_id)
         return
     if lower in ("📢 join channel", "/channel", "channel"):
-        channel = _channel_username()
-        _send_menu(chat_id, f"📢 <b>Public channel</b>\n\nJoin: https://t.me/{channel.lstrip('@')}")
+        channel_url = public_channel_url()
+        if channel_url:
+            _send_menu(
+                chat_id,
+                f"📢 <b>Public channel</b>\n\n"
+                f"<a href=\"{channel_url}\">Join the channel on Telegram</a>",
+            )
+        else:
+            _send_menu(chat_id, "The public Telegram channel is not configured yet.")
         return
     if lower in ("📝 report sighting", "/report", "report"):
         base = _public_app_url()

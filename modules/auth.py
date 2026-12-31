@@ -136,6 +136,13 @@ def _clear_attempts(ip):
         _login_attempts.pop(ip, None)
 
 
+def _render_login(status=200):
+    from modules.telegram_bot import public_channel_url
+    page = render_template("auth/login.html",
+                           telegram_channel_url=public_channel_url())
+    return page if status == 200 else (page, status)
+
+
 # ------------------------------------------------------------------ views
 @bp.route("/login", methods=["GET", "POST"])
 def login():
@@ -145,11 +152,11 @@ def login():
         ip = request.remote_addr or "?"
         if not username or not password:
             flash("Enter both username and password.", "warning")
-            return render_template("auth/login.html")
+            return _render_login()
         if _rate_limited(ip):
             log_activity("login_rate_limited", detail=f"user={username}")
             flash("Too many failed attempts. Wait a few minutes and retry.", "danger")
-            return render_template("auth/login.html"), 429
+            return _render_login(429)
         user = db.query("SELECT * FROM users WHERE username=? OR email=?",
                         (username, username), one=True)
         from werkzeug.security import check_password_hash
@@ -160,7 +167,7 @@ def login():
                 lu = datetime.fromisoformat(locked_until.replace("Z", "+00:00"))
                 if datetime.now(timezone.utc) < lu:
                     flash("Account temporarily locked. Try again later.", "danger")
-                    return render_template("auth/login.html"), 423
+                    return _render_login(423)
             if check_password_hash(user["password_hash"], password):
                 session.clear()
                 session.permanent = True
@@ -189,8 +196,8 @@ def login():
                        (fails, lock_until, user["id"]))
         log_activity("login_failed", detail=f"user={username}")
         flash("Invalid credentials.", "danger")
-        return render_template("auth/login.html"), 401
-    return render_template("auth/login.html")
+        return _render_login(401)
+    return _render_login()
 
 
 @bp.route("/register", methods=["GET", "POST"])

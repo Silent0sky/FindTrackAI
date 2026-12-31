@@ -49,6 +49,11 @@
 
     <div class="login-links">
       <span>Need a family account? <a href="/register">Register</a></span>
+      {% if telegram_channel_url %}
+      <a class="login-public-link" href="{{ telegram_channel_url }}" target="_blank" rel="noopener noreferrer">
+        <i class="bi bi-telegram"></i> Join public Telegram channel
+      </a>
+      {% endif %}
       <a class="login-public-link" href="/" target="_blank" rel="noopener noreferrer">
         <i class="bi bi-arrow-up-right"></i> Visit public portal
       </a>
