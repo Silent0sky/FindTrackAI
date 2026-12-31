@@ -13,6 +13,22 @@ from modules.utils import abs_upload_path, fmt_dt, utcnow_iso
 
 logger = logging.getLogger("findtrack.telegram")
 
+_TELEGRAM_SETTING_CONFIG = {
+    "telegram_bot_token": "TELEGRAM_BOT_TOKEN",
+    "telegram_investigator_chat_id": "TELEGRAM_INVESTIGATOR_CHAT_ID",
+    "telegram_channel_id": "TELEGRAM_CHANNEL_ID",
+    "telegram_channel_username": "TELEGRAM_CHANNEL_USERNAME",
+    "telegram_public_app_url": "TELEGRAM_PUBLIC_APP_URL",
+    "telegram_base_url": "TELEGRAM_BASE_URL",
+    "channel_publish_enabled": "TELEGRAM_CHANNEL_PUBLISH_ENABLED",
+    "notify_candidate": "TELEGRAM_NOTIFY_CANDIDATE",
+    "notify_sighting": "TELEGRAM_NOTIFY_SIGHTING",
+    "notify_family_case": "TELEGRAM_NOTIFY_FAMILY_CASE",
+    "notify_status": "TELEGRAM_NOTIFY_STATUS",
+    "notify_status_family": "TELEGRAM_NOTIFY_STATUS_FAMILY",
+    "notify_camera_failure": "TELEGRAM_NOTIFY_CAMERA_FAILURE",
+}
+
 
 def _app_cfg():
     try:
@@ -20,17 +36,33 @@ def _app_cfg():
         return current_app.config
     except RuntimeError:
         from config import Config
-        return Config
+        return vars(Config)
+
+
+def _environment_setting(key):
+    config_key = _TELEGRAM_SETTING_CONFIG.get(key)
+    value = _app_cfg().get(config_key, "") if config_key else ""
+    return str(value).strip() if value is not None else ""
+
+
+def _telegram_setting(key, default=""):
+    environment_value = _environment_setting(key)
+    if key == "telegram_bot_token" and environment_value:
+        return environment_value
+    stored_value = get_setting(key, None)
+    if stored_value not in (None, ""):
+        return str(stored_value)
+    return environment_value or default
 
 
 def _send(chat_id, text, image_path=None, photo_parse_mode=None):
     """Send a message (optionally with photo). Returns 'sent' or 'failed: ...'.
     Never raises."""
-    tok = get_setting("telegram_bot_token", "")
+    tok = _telegram_setting("telegram_bot_token")
     if not tok:
         _log_notification(chat_id, "skipped", text, "no bot token configured")
         return "skipped: no bot token"
-    base = get_setting("telegram_base_url", "") or _app_cfg().get("TELEGRAM_BASE_URL")
+    base = _telegram_setting("telegram_base_url", "https://api.telegram.org")
     try:
         if image_path:
             import os
@@ -71,7 +103,8 @@ def _log_notification(chat_id, status, text, error=""):
 
 
 def _enabled(kind):
-    return get_setting(f"notify_{kind}", "1") == "1"
+    key = f"notify_{kind}"
+    return _telegram_setting(key, "1") == "1"
 
 
 def _targets(kind):
@@ -81,7 +114,7 @@ def _targets(kind):
         rows = db.query("SELECT chat_id FROM telegram_accounts WHERE account_type="
                         "'investigator' AND is_enabled=1")
         ids += [r["chat_id"] for r in rows]
-        inv = get_setting("telegram_investigator_chat_id", "")
+        inv = _telegram_setting("telegram_investigator_chat_id")
         if inv and inv not in ids:
             ids.append(inv)
     return ids
@@ -175,7 +208,7 @@ def notify_camera_failure(camera_id, message):
 
 def notify_channel_publish(pid):
     """Publish an approved, consented notice to configured public channels."""
-    if get_setting("channel_publish_enabled", "0") != "1":
+    if _telegram_setting("channel_publish_enabled", "0") != "1":
         return "skipped: channel publishing disabled"
     row = db.query("SELECT * FROM missing_persons WHERE id=?", (pid,), one=True)
     if not row:
@@ -184,7 +217,7 @@ def notify_channel_publish(pid):
         return "skipped: case not approved"
     if not (row["is_public"] and row["consent_public_directory"]):
         return "skipped: no publication consent"
-    chan = get_setting("telegram_channel_id", "")
+    chan = _telegram_setting("telegram_channel_id")
     rows = db.query("SELECT chat_id FROM telegram_accounts WHERE account_type='channel' "
                     "AND is_enabled=1")
     ids = list(dict.fromkeys([r["chat_id"] for r in rows] + ([chan] if chan else [])))
@@ -210,19 +243,23 @@ def notify_channel_publish(pid):
 # ------------------------------------------------------------------ settings UI
 def telegram_settings_context():
     accounts = db.query("SELECT * FROM telegram_accounts ORDER BY id")
-    toggles = {k: get_setting(k, "1" if k != "channel_publish_enabled" else "0") == "1"
+    toggles = {k: _telegram_setting(k, "1" if k != "channel_publish_enabled" else "0") == "1"
                for k in ("notify_candidate", "notify_sighting", "notify_family_case",
                          "notify_status", "notify_status_family", "notify_camera_failure",
                          "channel_publish_enabled")}
     logs = db.query("SELECT * FROM notification_logs ORDER BY id DESC LIMIT 50")
+    token_source = ("environment" if _environment_setting("telegram_bot_token")
+                    else "database" if get_setting("telegram_bot_token", "") else "")
     return {"settings": {
-        "telegram_bot_token": get_setting("telegram_bot_token", ""),
-        "telegram_investigator_chat_id": get_setting("telegram_investigator_chat_id", ""),
-        "telegram_channel_id": get_setting("telegram_channel_id", ""),
-        "telegram_channel_username": get_setting("telegram_channel_username", ""),
-        "telegram_public_app_url": get_setting("telegram_public_app_url",
-                                               _default_public_app_url()),
-        "telegram_base_url": get_setting("telegram_base_url", ""),
+        "telegram_bot_token": "",
+        "telegram_bot_token_configured": bool(_telegram_setting("telegram_bot_token")),
+        "telegram_bot_token_source": token_source,
+        "telegram_investigator_chat_id": _telegram_setting("telegram_investigator_chat_id"),
+        "telegram_channel_id": _telegram_setting("telegram_channel_id"),
+        "telegram_channel_username": _telegram_setting("telegram_channel_username"),
+        "telegram_public_app_url": _telegram_setting(
+            "telegram_public_app_url", _default_public_app_url()),
+        "telegram_base_url": _telegram_setting("telegram_base_url"),
     }, "toggles": toggles, "accounts": accounts, "logs": logs}
 
 
@@ -236,7 +273,11 @@ def save_settings(form):
         "telegram_base_url": "telegram_base_url",
     }
     for form_key, key in mapping.items():
-        if form_key in form:
+        if form_key == "telegram_bot_token":
+            token = (form.get(form_key) or "").strip()
+            if token and not _environment_setting("telegram_bot_token"):
+                set_setting(key, token)
+        elif form_key in form:
             set_setting(key, (form.get(form_key) or "").strip())
     for key in ("notify_candidate", "notify_sighting", "notify_family_case",
                 "notify_status", "notify_status_family", "notify_camera_failure",
@@ -245,7 +286,7 @@ def save_settings(form):
 
 
 def test_bot(chat_id=None):
-    chat = chat_id or get_setting("telegram_investigator_chat_id", "")
+    chat = chat_id or _telegram_setting("telegram_investigator_chat_id")
     if not chat:
         return "failed: no chat id"
     return _send(chat, "✅ FindTrack AI test message - integration works.")
@@ -264,10 +305,10 @@ BOT_COMMANDS = [
 
 def configure_bot_menu():
     """Configure Telegram commands and the persistent menu."""
-    tok = get_setting("telegram_bot_token", "")
+    tok = _telegram_setting("telegram_bot_token")
     if not tok:
         return "skipped: no bot token"
-    base = get_setting("telegram_base_url", "") or _app_cfg().get("TELEGRAM_BASE_URL")
+    base = _telegram_setting("telegram_base_url", "https://api.telegram.org")
     try:
         r = requests.post(f"{base}/bot{tok}/setMyCommands",
                           json={"commands": BOT_COMMANDS}, timeout=12)
@@ -283,14 +324,14 @@ def _default_public_app_url():
 
 
 def _public_app_url():
-    url = get_setting("telegram_public_app_url", "").strip()
+    url = _telegram_setting("telegram_public_app_url").strip()
     return url or _default_public_app_url()
 
 
 def public_channel_url():
-    username = get_setting("telegram_channel_username", "").strip()
+    username = _telegram_setting("telegram_channel_username").strip()
     if not username:
-        channel_id = get_setting("telegram_channel_id", "").strip()
+        channel_id = _telegram_setting("telegram_channel_id").strip()
         username = channel_id if channel_id.startswith("@") else ""
     if username.startswith("@"):
         username = username[1:]
@@ -301,11 +342,11 @@ def public_channel_url():
 
 def _channel_member(chat_id):
     """Require the user to join the public updates channel before bot data."""
-    tok = get_setting("telegram_bot_token", "")
-    channel = get_setting("telegram_channel_id", "")
+    tok = _telegram_setting("telegram_bot_token")
+    channel = _telegram_setting("telegram_channel_id")
     if not tok or not channel:
         return True
-    base = get_setting("telegram_base_url", "") or _app_cfg().get("TELEGRAM_BASE_URL")
+    base = _telegram_setting("telegram_base_url", "https://api.telegram.org")
     try:
         r = requests.post(f"{base}/bot{tok}/getChatMember",
                           json={"chat_id": channel, "user_id": chat_id}, timeout=12)
@@ -331,10 +372,10 @@ def _reply_keyboard():
 
 
 def _send_menu(chat_id, text):
-    tok = get_setting("telegram_bot_token", "")
+    tok = _telegram_setting("telegram_bot_token")
     if not tok:
         return
-    base = get_setting("telegram_base_url", "") or _app_cfg().get("TELEGRAM_BASE_URL")
+    base = _telegram_setting("telegram_base_url", "https://api.telegram.org")
     requests.post(f"{base}/bot{tok}/sendMessage",
                   json={"chat_id": chat_id, "text": text,
                         "parse_mode": "HTML", "reply_markup": _reply_keyboard()},
@@ -352,8 +393,8 @@ def _send_join_gate(chat_id):
     else:
         text += "\nThe public channel link is not configured yet."
     buttons.append([{"text": "✅ I joined - continue", "callback_data": "continue"}])
-    base = get_setting("telegram_base_url", "") or _app_cfg().get("TELEGRAM_BASE_URL")
-    tok = get_setting("telegram_bot_token", "")
+    base = _telegram_setting("telegram_base_url", "https://api.telegram.org")
+    tok = _telegram_setting("telegram_bot_token")
     if not tok:
         return
     requests.post(f"{base}/bot{tok}/sendMessage",
@@ -380,8 +421,8 @@ def _send_cases(chat_id):
         buttons.append([{"text": f"Open {row['case_code']}", "callback_data": f"case:{row['case_code']}"}])
     base = _public_app_url()
     buttons.append([{"text": "🌐 Open public directory", "url": f"{base.rstrip('/')}/missing"}])
-    tok = get_setting("telegram_bot_token", "")
-    api = get_setting("telegram_base_url", "") or _app_cfg().get("TELEGRAM_BASE_URL")
+    tok = _telegram_setting("telegram_bot_token")
+    api = _telegram_setting("telegram_base_url", "https://api.telegram.org")
     requests.post(f"{api}/bot{tok}/sendMessage",
                   json={"chat_id": chat_id, "text": text, "parse_mode": "HTML",
                         "reply_markup": {"inline_keyboard": buttons}},
@@ -412,8 +453,8 @@ def _send_case(chat_id, case_code):
          {"text": "📝 Report sighting", "callback_data": "report"}],
         [{"text": "📋 Back to cases", "callback_data": "cases"}],
     ]}
-    tok = get_setting("telegram_bot_token", "")
-    api = get_setting("telegram_base_url", "") or _app_cfg().get("TELEGRAM_BASE_URL")
+    tok = _telegram_setting("telegram_bot_token")
+    api = _telegram_setting("telegram_base_url", "https://api.telegram.org")
     requests.post(f"{api}/bot{tok}/sendMessage",
                   json={"chat_id": chat_id, "text": text, "parse_mode": "HTML",
                         "reply_markup": inline},
@@ -480,12 +521,12 @@ def poll_telegram_updates(app):
     configure_bot_menu()
     while True:
         try:
-            tok = get_setting("telegram_bot_token", "")
+            tok = _telegram_setting("telegram_bot_token")
             if not tok:
                 __import__("time").sleep(5)
                 continue
             offset = int(get_setting("telegram_poll_offset", "0") or "0")
-            base = get_setting("telegram_base_url", "") or _app_cfg().get("TELEGRAM_BASE_URL")
+            base = _telegram_setting("telegram_base_url", "https://api.telegram.org")
             r = requests.post(f"{base}/bot{tok}/getUpdates",
                               json={"offset": offset, "timeout": 20,
                                     "allowed_updates": ["message", "callback_query"]},

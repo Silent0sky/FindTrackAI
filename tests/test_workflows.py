@@ -166,6 +166,45 @@ def test_telegram_settings_ui(admin_client):
     assert db.get_setting("notify_sighting") == "0"
 
 
+def test_telegram_settings_use_environment_fallback_and_token_precedence(monkeypatch):
+    from modules import telegram_bot
+
+    monkeypatch.setattr(telegram_bot, "_app_cfg", lambda: {
+        "TELEGRAM_BOT_TOKEN": "environment-token",
+        "TELEGRAM_CHANNEL_ID": "@environment-channel",
+    })
+    monkeypatch.setattr(
+        telegram_bot, "get_setting",
+        lambda key, default=None: {
+            "telegram_bot_token": "database-token",
+            "telegram_channel_id": "@database-channel",
+        }.get(key, default))
+
+    assert telegram_bot._telegram_setting("telegram_bot_token") == "environment-token"
+    assert telegram_bot._telegram_setting("telegram_channel_id") == "@database-channel"
+    assert telegram_bot._telegram_setting("telegram_investigator_chat_id") == ""
+
+
+def test_telegram_token_is_not_rendered_and_blank_save_keeps_it(admin_client, monkeypatch):
+    from database import db
+    from modules import telegram_bot
+
+    monkeypatch.setattr(telegram_bot, "_environment_setting", lambda _key: "")
+    old_token = db.get_setting("telegram_bot_token", "")
+    secret = "test-token-must-not-appear"
+    db.set_setting("telegram_bot_token", secret)
+    try:
+        page = admin_client.get("/admin/telegram")
+        assert page.status_code == 200
+        assert secret.encode() not in page.data
+        assert b"Leave blank to keep the saved token" in page.data
+
+        telegram_bot.save_settings({"telegram_bot_token": ""})
+        assert db.get_setting("telegram_bot_token") == secret
+    finally:
+        db.set_setting("telegram_bot_token", old_token)
+
+
 def test_telegram_channel_notice_contains_public_case_link(app, admin_client,
                                                             approved_case, monkeypatch):
     from database import db

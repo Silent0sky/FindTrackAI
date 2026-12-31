@@ -242,13 +242,14 @@ See the complete [Camera Setup Guide](docs/CAMERA_SETUP.md), including Android H
 ## Telegram notifications
 
 1. Create a bot with Telegram's `@BotFather`.
-2. Configure the bot token and investigator chat in **Admin → Telegram Alerts** (or through `.env`).
-3. Select the events to receive and use the built-in test action.
-4. Review message delivery results in the notification logs.
+2. For a one-time Render setup, add `FINDTRACK_TELEGRAM_BOT_TOKEN`, `FINDTRACK_TELEGRAM_INVESTIGATOR_CHAT_ID`, and any channel settings below under the Render service's **Environment** page. Environment values are used if the matching Admin setting is absent, so they remain available after a redeploy. Never paste the token into chat or commit it.
+3. You can still configure values in **Admin → Telegram Alerts**; a blank token field keeps the saved token. Tokens are never sent back to the page.
+4. Select the events to receive and use the built-in test action.
+5. Review message delivery results in the notification logs.
 
 Users can message the bot with `/start` to receive a welcome and their chat ID. The **Show Chat ID** menu button or `/id` command displays it again.
 
-For public updates, create a Telegram channel, add the bot as an administrator with permission to post, and configure its channel ID and public username in **Admin → Telegram Alerts**. Set the public app URL and enable **Publish approved notices to public channel**. Cases are posted only after approval and with public-directory consent; the login page and the bot's **Join Channel** action link to the configured channel. On Render, the public app URL defaults to `RENDER_EXTERNAL_URL`. Telegram bots cannot find users by phone number, so individuals must start the bot or join the channel to receive updates.
+For public updates, create a Telegram channel, add the bot as an administrator with permission to post, and configure its channel ID and public username in **Admin → Telegram Alerts** or with `FINDTRACK_TELEGRAM_CHANNEL_ID` and `FINDTRACK_TELEGRAM_CHANNEL_USERNAME`. Set the public app URL with `FINDTRACK_TELEGRAM_PUBLIC_APP_URL` if needed; otherwise Render uses `RENDER_EXTERNAL_URL`. Enable **Publish approved notices to public channel** (or set `FINDTRACK_TELEGRAM_CHANNEL_PUBLISH_ENABLED=1`). Cases are posted only after approval and with public-directory consent; the login page and the bot's **Join Channel** action link to the configured channel. Telegram bots cannot find users by phone number, so individuals must start the bot or join the channel to receive updates.
 
 Family notifications are limited to verified, consented contacts. Treat bot tokens and chat identifiers as secrets.
 
