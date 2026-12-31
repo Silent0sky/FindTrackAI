@@ -115,10 +115,11 @@ def _seed_admin():
 
 
 def _start_telegram_bot_thread(app):
+    from modules.telegram_bot import poll_telegram_updates
+
     def _run():
         with app.app_context():
             try:
-                from modules.telegram_bot import poll_telegram_updates
                 poll_telegram_updates(app)
             except Exception:
                 app.logger.exception("Telegram bot poller stopped")
