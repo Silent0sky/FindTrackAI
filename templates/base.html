@@ -36,6 +36,9 @@
       <a href="/admin/telegram" class="{{ 'active' if request.path.startswith('/admin/telegram') }}"><i class="bi bi-telegram"></i> Telegram Alerts</a>
       {% endif %}
       {% if current_user() and current_user()['role'] in ('super_admin','investigator') %}
+      <a href="/connection" class="{{ 'active' if request.path.startswith('/connection') }}"><i class="bi bi-diagram-3"></i> Connection</a>
+      {% endif %}
+      {% if current_user() and current_user()['role'] in ('super_admin','investigator') %}
       <a href="/reports/" class="{{ 'active' if request.path.startswith('/reports') }}"><i class="bi bi-file-earmark-bar-graph"></i> Reports</a>
       {% endif %}
       {% if current_user() and current_user()['role'] == 'super_admin' %}

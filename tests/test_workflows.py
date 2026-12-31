@@ -166,6 +166,37 @@ def test_telegram_settings_ui(admin_client):
     assert db.get_setting("notify_sighting") == "0"
 
 
+def test_connection_page_shows_local_and_render_separately(admin_client, app, monkeypatch):
+    from ai import pipeline
+
+    monkeypatch.setitem(app.config, "RENDER_EXTERNAL_URL", "")
+    monkeypatch.setitem(app.config, "RENDER_DEMO_URL", "https://demo.example.test")
+    monkeypatch.setattr(pipeline, "ai_status", lambda: {
+        "yolo_state": "loaded",
+        "yolo_detail": "yolov8n ready",
+        "dino_state": "failed",
+        "dino_detail": "weights unavailable",
+        "device": "cpu",
+        "reference_embeddings": 0,
+        "matching_ready": False,
+    })
+
+    page = admin_client.get("/connection")
+
+    assert page.status_code == 200
+    assert b"This is your local workspace" in page.data
+    assert b"do not sync between Render and this laptop" in page.data
+    assert b"https://demo.example.test" in page.data
+    assert b"YOLO person detector" in page.data
+    assert b"weights unavailable" in page.data
+
+    monkeypatch.setitem(app.config, "RENDER_EXTERNAL_URL", "https://findtrack-ai.onrender.com")
+    page = admin_client.get("/connection")
+    assert page.status_code == 200
+    assert b"You are viewing the Render demo" in page.data
+    assert b"does not connect to your laptop" in page.data
+
+
 def test_telegram_settings_use_environment_fallback_and_token_precedence(monkeypatch):
     from modules import telegram_bot
 

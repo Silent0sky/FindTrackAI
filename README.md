@@ -183,6 +183,8 @@ Open **http://127.0.0.1:5000** after startup.
 
 > The development server binds to `0.0.0.0:5000` for local-network camera access. Keep it on a trusted private network; do not port-forward it or expose it directly to the public internet.
 
+Open **Connection** from the workspace menu to see local AI model status and the Render demo link. The local laptop is the primary workspace; Render is a separate demo with no data or model sync.
+
 ## Deploy a demo on Render
 
 This repository includes a Render Blueprint for a **free demo**:
@@ -207,6 +209,7 @@ Copy `.env.example` to `.env`. The settings below are the most commonly changed;
 | `FINDTRACK_AI_DEVICE` | `auto`, `cpu`, or `cuda`; `auto` uses CUDA only when available |
 | `FINDTRACK_YOLO_WEIGHTS` | Optional override for the YOLO weights path |
 | `FINDTRACK_DINO_WEIGHTS` | Optional override for the DINOv2 weights path |
+| `FINDTRACK_RENDER_DEMO_URL` | Render demo URL shown on the local Connection page; defaults to this project's Render service |
 | `FINDTRACK_MATCH_THRESHOLD` / `FINDTRACK_ALERT_THRESHOLD` | Similarity thresholds for candidate creation and alerts; tune on your own data |
 | `FINDTRACK_MAX_CAMERAS` | Maximum concurrently managed cameras |
 | `FINDTRACK_RETENTION_DAYS` | Detection-evidence retention period; `0` keeps evidence indefinitely |

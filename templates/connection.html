@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Local & Render Connection{% endblock %}
+{% block topbar %}Connection{% endblock %}
+{% block breadcrumb %}Local & Render{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="page-eyebrow">Local-first setup</div>
+    <h1>Connection</h1>
+    <p>Use your laptop for real cases, cameras and AI. Render stays a separate demo.</p>
+  </div>
+</div>
+
+{% if is_render %}
+<div class="alert alert-warning d-flex align-items-start gap-3 mb-4">
+  <i class="bi bi-cloud-exclamation fs-5"></i>
+  <div>
+    <strong>You are viewing the Render demo.</strong>
+    <div class="small mt-1">This instance does not connect to your laptop or its AI models. Render demo data is separate and may be lost when the free service restarts.</div>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-success d-flex align-items-start gap-3 mb-4">
+  <i class="bi bi-laptop fs-5"></i>
+  <div>
+    <strong>This is your local workspace.</strong>
+    <div class="small mt-1">Cameras and AI run on this laptop. Keep it powered on while monitoring is active.</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <section class="panel panel-pad h-100">
+      <div class="section-heading">
+        <div>
+          <h2><i class="bi bi-cpu me-1"></i> AI model status</h2>
+          <p>Models run on the device hosting this page.</p>
+        </div>
+        <span class="status-pill {{ 'st-approved' if ai.matching_ready else 'st-pending_approval' }}">
+          {{ 'Ready' if ai.matching_ready else 'Needs setup' }}
+        </span>
+      </div>
+      <div class="connection-model-list">
+        {% for model, label in [('yolo', 'YOLO person detector'), ('dino', 'DINOv2 visual matching')] %}
+        {% set model_state = ai[model + '_state'] %}
+        <div class="connection-model-row">
+          <div>
+            <strong>{{ label }}</strong>
+            {% if ai[model + '_detail'] %}<small>{{ ai[model + '_detail'] }}</small>{% endif %}
+          </div>
+          <span class="status-pill {{ 'st-approved' if model_state == 'loaded' else 'st-possible_match' if model_state == 'failed' else 'st-pending_approval' }}">
+            {{ model_state.replace('_', ' ') }}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="connection-meta">
+        <span><i class="bi bi-device-ssd me-1"></i>Compute device</span>
+        <strong>{{ ai.device|upper }}</strong>
+      </div>
+      <div class="connection-meta">
+        <span><i class="bi bi-images me-1"></i>Reference embeddings</span>
+        <strong>{{ ai.reference_embeddings }}</strong>
+      </div>
+      {% if not is_render %}
+      <a class="btn btn-accent mt-3" href="{{ url_for('dashboard.index') }}">
+        <i class="bi bi-speedometer2 me-1"></i> Open local dashboard
+      </a>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="panel panel-pad h-100 connection-render-card">
+      <div class="section-heading">
+        <div>
+          <h2><i class="bi bi-cloud me-1"></i> Render demo</h2>
+          <p>A separate hosted preview of the app.</p>
+        </div>
+        <span class="status-pill st-escalated">{{ 'Current page' if is_render else 'Separate' }}</span>
+      </div>
+      <p>Cases, camera settings, uploads and detections do not sync between Render and this laptop.</p>
+      {% if is_render %}
+      <div class="connection-url"><i class="bi bi-info-circle me-1"></i>Start the app on your laptop, then open <code>http://127.0.0.1:5000</code> there for local AI.</div>
+      {% else %}
+      <a class="btn btn-secondary" href="{{ render_demo_url }}" target="_blank" rel="noopener noreferrer">
+        <i class="bi bi-box-arrow-up-right me-1"></i> Open Render demo
+      </a>
+      {% endif %}
+      <div class="connection-note mt-3">
+        <i class="bi bi-shield-check"></i>
+        <span>For the free setup, keep real case details and photos in the local workspace. Use Render with demo data only.</span>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

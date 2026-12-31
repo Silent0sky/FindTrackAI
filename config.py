@@ -59,6 +59,9 @@ class Config:
     DINO_MODEL_NAME = os.environ.get("FINDTRACK_DINO_MODEL", "dinov2_vits14")
     AI_DEVICE = os.environ.get("FINDTRACK_AI_DEVICE", "auto")   # auto|cpu|cuda
     MIN_PERSON_BOX_AREA = float(os.environ.get("FINDTRACK_MIN_BOX_AREA", "2500"))
+    RENDER_EXTERNAL_URL = os.environ.get("RENDER_EXTERNAL_URL", "")
+    RENDER_DEMO_URL = os.environ.get(
+        "FINDTRACK_RENDER_DEMO_URL", "https://findtrack-ai.onrender.com")
 
     # Matching / dedupe
     MATCH_THRESHOLD = float(os.environ.get("FINDTRACK_MATCH_THRESHOLD", "0.55"))

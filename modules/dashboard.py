@@ -112,6 +112,20 @@ def index():
                            ai=ai)
 
 
+@bp.route("/connection")
+@login_required
+def connection():
+    from ai import pipeline
+
+    is_render = bool(current_app.config.get("RENDER_EXTERNAL_URL"))
+    return render_template(
+        "connection.html",
+        is_render=is_render,
+        render_demo_url=current_app.config["RENDER_DEMO_URL"],
+        ai=pipeline.ai_status(),
+    )
+
+
 @bp.route("/dashboard/api/models/<model>", methods=["POST"])
 @role_required("super_admin")
 def model_toggle(model):
