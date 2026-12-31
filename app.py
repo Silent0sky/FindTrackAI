@@ -59,9 +59,10 @@ def create_app():
 
     # ------------------------------------------------------------------ hooks
     _start_telegram_bot_thread(app)
-    preload_timer = threading.Timer(2.0, _preload_ai, args=(app,))
-    preload_timer.daemon = True
-    preload_timer.start()
+    if os.environ.get("FINDTRACK_AI_PRELOAD", "1") != "0":
+        preload_timer = threading.Timer(2.0, _preload_ai, args=(app,))
+        preload_timer.daemon = True
+        preload_timer.start()
     @app.before_request
     def _security():
         csrf_protect()

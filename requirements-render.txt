@@ -1,0 +1,9 @@
+# Lightweight dependencies for a Render free-tier web demo.
+# AI inference dependencies in requirements.txt are intentionally omitted.
+flask>=3.0
+gunicorn
+opencv-python-headless
+numpy
+Pillow
+requests
+cryptography

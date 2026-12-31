@@ -183,6 +183,18 @@ Open **http://127.0.0.1:5000** after startup.
 
 > The development server binds to `0.0.0.0:5000` for local-network camera access. Keep it on a trusted private network; do not port-forward it or expose it directly to the public internet.
 
+## Deploy a demo on Render
+
+This repository includes a Render Blueprint for a **free demo**:
+
+1. In the Render Dashboard, choose **New → Blueprint** and connect this GitHub repository.
+2. Keep the `main` branch selected. When prompted, enter a strong value for `FINDTRACK_ADMIN_PASSWORD`.
+3. Deploy the Blueprint and open the generated `onrender.com` URL. Sign in as `admin` with the password you supplied.
+
+The free service can spin down when idle, so it is **not always on**. Its filesystem is temporary: the SQLite database and uploaded images can be lost on restart or redeploy. Use demo data only; do not store real case details, photos, or credentials there. AI inference dependencies and model weights are not included in this lightweight deployment, and local camera hardware is not available to the hosted service.
+
+For continuous availability and persistent data, use a paid Render service with persistent storage and review the application's privacy, access-control, backup, and operational requirements before storing sensitive information.
+
 ## Configuration
 
 Copy `.env.example` to `.env`. The settings below are the most commonly changed; additional options and defaults are documented in the example file.
