@@ -246,6 +246,8 @@ See the complete [Camera Setup Guide](docs/CAMERA_SETUP.md), including Android H
 3. Select the events to receive and use the built-in test action.
 4. Review message delivery results in the notification logs.
 
+Users can message the bot with `/start` to receive a welcome and their chat ID. The **Show Chat ID** menu button or `/id` command displays it again.
+
 Family notifications are limited to verified, consented contacts. Treat bot tokens and chat identifiers as secrets.
 
 ## Database tables

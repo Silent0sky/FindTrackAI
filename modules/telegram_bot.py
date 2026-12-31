@@ -241,6 +241,7 @@ def test_bot(chat_id=None):
 # ----------------------------------------------------------------- bot interaction
 BOT_COMMANDS = [
     {"command": "start", "description": "Start FindTrack AI"},
+    {"command": "id", "description": "Show your Telegram chat ID"},
     {"command": "cases", "description": "Browse public missing-person cases"},
     {"command": "channel", "description": "Join the public updates channel"},
     {"command": "report", "description": "Open the public sighting form"},
@@ -296,6 +297,7 @@ def _reply_keyboard():
         "keyboard": [
             [{"text": "📋 Public Cases"}, {"text": "📢 Join Channel"}],
             [{"text": "📝 Report Sighting"}, {"text": "ℹ️ Help"}],
+            [{"text": "🆔 Show Chat ID"}],
         ],
         "resize_keyboard": True,
         "one_time_keyboard": False,
@@ -398,10 +400,19 @@ def _handle_user_command(chat_id, text):
             "VALUES (?,?,?,?,?) "
             "ON CONFLICT(chat_id) DO UPDATE SET is_enabled=1",
             (f"Telegram User {chat_id}", str(chat_id), "family", 1, 1))
+        _send_menu(
+            chat_id,
+            "👋 <b>Welcome to FindTrack AI!</b>\n\n"
+            f"Your Telegram chat ID: <code>{chat_id}</code>\n\n"
+            "Use <b>Show Chat ID</b> anytime to see it again.",
+        )
         if not _channel_member(chat_id):
             _send_join_gate(chat_id)
         else:
             _send_cases(chat_id)
+        return
+    if lower in ("🆔 show chat id", "/id", "id", "show chat id"):
+        _send_menu(chat_id, f"🆔 Your Telegram chat ID: <code>{chat_id}</code>")
         return
     if lower in ("📋 public cases", "/cases", "/case", "cases"):
         if not _channel_member(chat_id):
@@ -420,7 +431,8 @@ def _handle_user_command(chat_id, text):
     if lower in ("ℹ️ help", "/help", "help"):
         _send_menu(chat_id, (
             "ℹ️ <b>FindTrack AI Bot</b>\n\n"
-            "Use the menu to browse public cases, join updates, or report a sighting.\n"
+            "Use the menu to show your chat ID, browse public cases, join updates, "
+            "or report a sighting.\n"
             "AI similarity is never proof of identity."
         ))
         return

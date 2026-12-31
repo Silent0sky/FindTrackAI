@@ -166,6 +166,41 @@ def test_telegram_settings_ui(admin_client):
     assert db.get_setting("notify_sighting") == "0"
 
 
+def test_telegram_start_welcomes_user_with_chat_id(app, monkeypatch):
+    from database import db
+    from modules import telegram_bot
+
+    chat_id = "998877661"
+    messages = []
+    monkeypatch.setattr(
+        telegram_bot, "_send_menu",
+        lambda target, text: messages.append((target, text)))
+    monkeypatch.setattr(telegram_bot, "_channel_member", lambda _chat_id: True)
+    monkeypatch.setattr(telegram_bot, "_send_cases", lambda _chat_id: None)
+
+    telegram_bot._handle_user_command(chat_id, "/start")
+
+    assert messages[0][0] == chat_id
+    assert "Welcome to FindTrack AI" in messages[0][1]
+    assert f"<code>{chat_id}</code>" in messages[0][1]
+    assert any("Show Chat ID" in row[0]["text"] for row in telegram_bot._reply_keyboard()["keyboard"])
+    db.execute("DELETE FROM telegram_accounts WHERE chat_id=?", (chat_id,))
+
+
+def test_telegram_show_chat_id_command(app, monkeypatch):
+    from modules import telegram_bot
+
+    chat_id = "998877662"
+    messages = []
+    monkeypatch.setattr(
+        telegram_bot, "_send_menu",
+        lambda target, text: messages.append((target, text)))
+
+    telegram_bot._handle_user_command(chat_id, "🆔 Show Chat ID")
+
+    assert messages == [(chat_id, f"🆔 Your Telegram chat ID: <code>{chat_id}</code>")]
+
+
 # ---------------------------------------------------------- database integrity
 def test_schema_tables_exist(app):
     expected = {"users", "missing_persons", "missing_person_images", "cameras",
